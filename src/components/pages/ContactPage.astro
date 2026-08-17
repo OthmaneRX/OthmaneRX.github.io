@@ -1,0 +1,251 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../PageHeader.astro';
+import Icon from '../Icon.astro';
+import type { Lang } from '../../i18n/routes';
+import { pick, useT } from '../../i18n/utils';
+import profile from '../../data/profile.json';
+import site from '../../data/site.json';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+
+// Sans clé Web3Forms, le formulaire ne peut rien envoyer : on l'annonce
+// clairement plutôt que de laisser croire à un envoi réussi.
+const cleFormulaire = site.contact.web3formsKey;
+const formulaireActif = cleFormulaire.length > 0;
+
+const contacts = [
+  {
+    href: `mailto:${profile.email}`,
+    label: 'E-mail',
+    valeur: profile.email,
+    icon: 'mail' as const,
+    externe: false,
+  },
+  {
+    href: profile.liens.linkedin,
+    label: 'LinkedIn',
+    valeur: profile.liens.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''),
+    icon: 'linkedin' as const,
+    externe: true,
+  },
+  {
+    href: profile.liens.github,
+    label: 'GitHub',
+    valeur: profile.liens.github.replace(/^https?:\/\/(www\.)?/, ''),
+    icon: 'github' as const,
+    externe: true,
+  },
+];
+
+const champClasses =
+  'w-full rounded-lg border border-line bg-bg px-3.5 py-2.5 text-sm text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none';
+---
+
+<BaseLayout
+  lang={lang}
+  routeKey="contact"
+  title={t('contact.title')}
+  description={t('contact.subtitle')}
+>
+  <PageHeader title={t('contact.title')} subtitle={t('contact.subtitle')} />
+
+  <div class="container-page grid gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
+    <div>
+      {
+        !formulaireActif && (
+          <p class="mb-6 rounded-lg border border-accent/30 bg-accent-soft px-4 py-3 text-sm text-accent">
+            {t('contact.setupNotice')}
+          </p>
+        )
+      }
+
+      <form
+        action="https://api.web3forms.com/submit"
+        method="POST"
+        class="space-y-5"
+        data-formulaire
+        data-actif={String(formulaireActif)}
+        novalidate={false}
+      >
+        <input type="hidden" name="access_key" value={cleFormulaire} />
+        <input type="hidden" name="from_name" value={`Portfolio — ${profile.nom}`} />
+
+        {/*
+          Piège à robots : invisible pour un humain, rempli par les scripts
+          automatiques. Web3Forms rejette l'envoi si le champ est renseigné.
+        */}
+        <input
+          type="checkbox"
+          name="botcheck"
+          class="hidden"
+          style="display:none"
+          tabindex="-1"
+          autocomplete="off"
+          aria-hidden="true"
+        />
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label for="nom" class="mb-1.5 block text-sm font-medium">
+              {t('contact.form.name')} <span class="text-accent" aria-hidden="true">*</span>
+            </label>
+            <input type="text" id="nom" name="name" required autocomplete="name" class={champClasses} />
+          </div>
+
+          <div>
+            <label for="email" class="mb-1.5 block text-sm font-medium">
+              {t('contact.form.email')} <span class="text-accent" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              autocomplete="email"
+              class={champClasses}
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="sujet" class="mb-1.5 block text-sm font-medium">
+            {t('contact.form.subject')}
+          </label>
+          <input type="text" id="sujet" name="subject" class={champClasses} />
+        </div>
+
+        <div>
+          <label for="message" class="mb-1.5 block text-sm font-medium">
+            {t('contact.form.message')} <span class="text-accent" aria-hidden="true">*</span>
+          </label>
+          <textarea id="message" name="message" rows="7" required class={champClasses}></textarea>
+        </div>
+
+        <button
+          type="submit"
+          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-fg transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <Icon name="mail" size={17} />
+          <span data-libelle-envoi>{t('contact.form.send')}</span>
+        </button>
+
+        {/*
+          `aria-live` fait annoncer le résultat par les lecteurs d'écran sans
+          déplacer le focus.
+        */}
+        <p
+          data-retour
+          role="status"
+          aria-live="polite"
+          hidden
+          class="rounded-lg border px-4 py-3 text-sm"
+        >
+        </p>
+      </form>
+    </div>
+
+    <aside>
+      <h2 class="label-mono mb-4">{t('contact.direct')}</h2>
+      <ul class="space-y-3">
+        {
+          contacts.map((contact) => (
+            <li>
+              <a
+                href={contact.href}
+                target={contact.externe ? '_blank' : undefined}
+                rel={contact.externe ? 'me noopener' : undefined}
+                class="flex items-center gap-3 rounded-xl border border-line bg-surface p-4 transition-colors hover:border-accent/50"
+              >
+                <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
+                  <Icon name={contact.icon} size={17} />
+                </span>
+                <span class="min-w-0">
+                  <span class="label-mono block">{contact.label}</span>
+                  <span class="block truncate text-sm">{contact.valeur}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="mt-6 rounded-xl border border-line bg-surface p-4">
+        <p class="flex items-center gap-2 text-sm text-muted">
+          <Icon name="map-pin" size={16} />
+          {pick(profile.localisation, lang)}
+        </p>
+        {
+          profile.statut.actif && (
+            <p class="mt-3 border-t border-line pt-3 text-sm text-accent">
+              {pick(profile.statut.texte, lang)}
+            </p>
+          )
+        }
+      </div>
+    </aside>
+  </div>
+</BaseLayout>
+
+<script is:inline define:vars={{ messages: {
+  sending: t('contact.form.sending'),
+  success: t('contact.form.success'),
+  error: t('contact.form.error'),
+  send: t('contact.form.send'),
+  email: profile.email,
+} }}>
+  (function () {
+    var formulaire = document.querySelector('[data-formulaire]');
+    if (!formulaire) return;
+
+    var retour = formulaire.querySelector('[data-retour]');
+    var bouton = formulaire.querySelector('button[type="submit"]');
+    var libelle = formulaire.querySelector('[data-libelle-envoi]');
+    var actif = formulaire.dataset.actif === 'true';
+
+    function afficher(texte, succes) {
+      if (!retour) return;
+      retour.hidden = false;
+      retour.textContent = texte;
+      retour.className =
+        'rounded-lg border px-4 py-3 text-sm ' +
+        (succes
+          ? 'border-accent/30 bg-accent-soft text-accent'
+          : 'border-line bg-surface text-muted');
+    }
+
+    formulaire.addEventListener('submit', async function (event) {
+      event.preventDefault();
+
+      if (!actif) {
+        afficher(messages.error + ' ' + messages.email, false);
+        return;
+      }
+
+      if (bouton) bouton.disabled = true;
+      if (libelle) libelle.textContent = messages.sending;
+
+      try {
+        var reponse = await fetch(formulaire.action, {
+          method: 'POST',
+          body: new FormData(formulaire),
+        });
+
+        if (!reponse.ok) throw new Error('HTTP ' + reponse.status);
+
+        afficher(messages.success, true);
+        formulaire.reset();
+      } catch (erreur) {
+        afficher(messages.error + ' ' + messages.email, false);
+      } finally {
+        if (bouton) bouton.disabled = false;
+        if (libelle) libelle.textContent = messages.send;
+      }
+    });
+  })();
+</script>

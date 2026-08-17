@@ -1,0 +1,21 @@
+---
+interface Props {
+  /** `accent` met en valeur (catégorie), `neutre` reste discret (technos). */
+  variant?: 'neutre' | 'accent';
+  class?: string;
+}
+
+const { variant = 'neutre', class: className = '' } = Astro.props;
+---
+
+<span
+  class:list={[
+    'inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[0.7rem] leading-5 whitespace-nowrap',
+    variant === 'accent'
+      ? 'border-accent/35 bg-accent-soft text-accent'
+      : 'border-line bg-surface text-muted',
+    className,
+  ]}
+>
+  <slot />
+</span>

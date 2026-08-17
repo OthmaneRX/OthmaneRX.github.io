@@ -1,0 +1,25 @@
+{
+  "url": "https://othmanerx.github.io",
+  "repo": "https://github.com/OthmaneRX/OthmaneRX.github.io",
+
+  "titre": {
+    "fr": "Othmane TAIRECH — Cybersécurité & DevOps",
+    "en": "Othmane TAIRECH — Cybersecurity & DevOps"
+  },
+  "description": {
+    "fr": "Portfolio d'Othmane TAIRECH, étudiant ingénieur Informatique & Réseaux à Télécom SudParis, spécialisation cybersécurité, alternant ITOps / DevOps chez BNP Paribas.",
+    "en": "Portfolio of Othmane TAIRECH, computer science & networks engineering student at Télécom SudParis specialising in cybersecurity, ITOps / DevOps apprentice at BNP Paribas."
+  },
+
+  "sections": {
+    "projets": true,
+    "parcours": true,
+    "certifications": true,
+    "blog": true,
+    "contact": true
+  },
+
+  "contact": {
+    "web3formsKey": ""
+  }
+}

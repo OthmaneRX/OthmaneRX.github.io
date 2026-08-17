@@ -1,0 +1,51 @@
+---
+import Tag from './Tag.astro';
+
+interface Props {
+  nom: string;
+  /** Niveau de maîtrise de 1 à 5, repris des pastilles du CV. */
+  niveau: number;
+  items: string[];
+}
+
+const { nom, niveau, items } = Astro.props;
+
+const NIVEAU_MAX = 5;
+const points = Array.from({ length: NIVEAU_MAX }, (_, i) => i < niveau);
+---
+
+<div class="rounded-xl border border-line bg-surface p-5">
+  <div class="mb-3 flex items-center justify-between gap-3">
+    <h3 class="text-sm font-semibold tracking-tight">{nom}</h3>
+
+    {/*
+      Le niveau est décoratif : sa valeur est déjà donnée en texte à côté,
+      donc on le masque aux lecteurs d'écran plutôt que de lire cinq points.
+    */}
+    <div class="flex items-center gap-1.5">
+      <span class="sr-only">{niveau} / {NIVEAU_MAX}</span>
+      <div class="flex gap-1" aria-hidden="true">
+        {
+          points.map((plein) => (
+            <span
+              class:list={[
+                'size-1.5 rounded-full',
+                plein ? 'bg-accent' : 'bg-line',
+              ]}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <ul class="flex flex-wrap gap-1.5">
+    {
+      items.map((item) => (
+        <li>
+          <Tag>{item}</Tag>
+        </li>
+      ))
+    }
+  </ul>
+</div>

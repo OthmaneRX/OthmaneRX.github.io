@@ -1,0 +1,292 @@
+@import 'tailwindcss';
+
+/*
+ * Bascule clair/sombre pilotée par la classe `.dark` sur <html>.
+ * Le script inline de BaseLayout.astro pose cette classe avant le premier
+ * rendu, donc aucun flash blanc au chargement.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+ * PALETTE — c'est ici, et nulle part ailleurs, qu'on change les couleurs.
+ * Modifie une valeur : tout le site suit.
+ * ------------------------------------------------------------------------ */
+:root {
+  --app-bg: #ffffff;
+  --app-surface: #f6f8fb;
+  --app-surface-2: #eef2f7;
+  --app-line: #dce3ed;
+  --app-fg: #0b1220;
+  --app-muted: #55647a;
+  --app-accent: #0f766e;
+  --app-accent-hover: #115e59;
+  --app-accent-fg: #ffffff;
+  --app-accent-soft: rgb(15 118 110 / 0.09);
+  --app-shadow: 0 1px 2px rgb(11 18 32 / 0.06), 0 8px 24px -12px rgb(11 18 32 / 0.18);
+}
+
+html.dark {
+  --app-bg: #0b1220;
+  --app-surface: #111c2e;
+  --app-surface-2: #16233a;
+  --app-line: #1e2d45;
+  --app-fg: #e6edf7;
+  --app-muted: #94a6bf;
+  --app-accent: #2dd4bf;
+  --app-accent-hover: #5eead4;
+  --app-accent-fg: #04231f;
+  --app-accent-soft: rgb(45 212 191 / 0.12);
+  --app-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+}
+
+/*
+ * `inline` est indispensable : les utilitaires pointent vers la variable CSS
+ * au lieu d'en copier la valeur, ce qui permet la bascule de thème à chaud.
+ */
+@theme inline {
+  --color-bg: var(--app-bg);
+  --color-surface: var(--app-surface);
+  --color-surface-2: var(--app-surface-2);
+  --color-line: var(--app-line);
+  --color-fg: var(--app-fg);
+  --color-muted: var(--app-muted);
+  --color-accent: var(--app-accent);
+  --color-accent-hover: var(--app-accent-hover);
+  --color-accent-fg: var(--app-accent-fg);
+  --color-accent-soft: var(--app-accent-soft);
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'Cascadia Code', monospace;
+
+  --shadow-card: var(--app-shadow);
+}
+
+/* ---------------------------------------------------------------------------
+ * BASE
+ * ------------------------------------------------------------------------ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    background-color: var(--app-bg);
+    color: var(--app-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Cible de focus visible et cohérente partout, y compris au clavier. */
+  :focus-visible {
+    outline: 2px solid var(--app-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background-color: var(--app-accent);
+    color: var(--app-accent-fg);
+  }
+
+  /* Compense la navigation fixe lors des ancres #section */
+  :target {
+    scroll-margin-top: 6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * COMPOSANTS RÉUTILISABLES
+ * ------------------------------------------------------------------------ */
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* Étiquette monospace : dates, technos, libellés de section */
+  .label-mono {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--app-muted);
+  }
+
+  .link-underline {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--app-accent) 45%, transparent);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 150ms ease;
+  }
+
+  .link-underline:hover {
+    text-decoration-color: var(--app-accent);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * PROSE — mise en forme du Markdown (projets, articles).
+ * Écrit à la main plutôt qu'avec @tailwindcss/typography : moins de poids,
+ * et les couleurs suivent nos tokens de thème.
+ * ------------------------------------------------------------------------ */
+.prose {
+  color: var(--app-fg);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.prose > * + * {
+  margin-top: 1.15em;
+}
+
+.prose h2 {
+  margin-top: 2.25em;
+  margin-bottom: 0.6em;
+  font-size: 1.4rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 6rem;
+}
+
+.prose h3 {
+  margin-top: 1.75em;
+  margin-bottom: 0.5em;
+  font-size: 1.125rem;
+  font-weight: 650;
+  scroll-margin-top: 6rem;
+}
+
+.prose a {
+  color: var(--app-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose a:hover {
+  color: var(--app-accent-hover);
+}
+
+.prose strong {
+  font-weight: 650;
+  color: var(--app-fg);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.35em;
+}
+
+.prose ul {
+  list-style-type: disc;
+}
+
+.prose ol {
+  list-style-type: decimal;
+}
+
+.prose li {
+  margin-top: 0.4em;
+}
+
+.prose li::marker {
+  color: var(--app-accent);
+}
+
+.prose blockquote {
+  border-left: 3px solid var(--app-accent);
+  padding: 0.25em 0 0.25em 1.15em;
+  color: var(--app-muted);
+  font-style: italic;
+}
+
+/* Code inline */
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background-color: var(--app-surface-2);
+  border: 1px solid var(--app-line);
+  border-radius: 0.3rem;
+  padding: 0.12em 0.38em;
+  word-break: break-word;
+}
+
+/* Blocs de code : Shiki pose ses propres couleurs, on gère le contenant. */
+.prose pre {
+  border: 1px solid var(--app-line);
+  border-radius: 0.75rem;
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.prose pre code {
+  font-family: var(--font-mono);
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.prose img {
+  border-radius: 0.75rem;
+  border: 1px solid var(--app-line);
+  max-width: 100%;
+  height: auto;
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--app-line);
+  margin-block: 2.5em;
+}
+
+/* Les tableaux doivent défiler seuls plutôt que d'élargir la page. */
+.prose .table-scroll,
+.prose table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.prose table {
+  border-collapse: collapse;
+  font-size: 0.925rem;
+  white-space: nowrap;
+}
+
+.prose th,
+.prose td {
+  border: 1px solid var(--app-line);
+  padding: 0.5rem 0.85rem;
+  text-align: left;
+}
+
+.prose th {
+  background-color: var(--app-surface-2);
+  font-weight: 650;
+}

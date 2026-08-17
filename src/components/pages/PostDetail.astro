@@ -1,0 +1,134 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../Icon.astro';
+import Tag from '../Tag.astro';
+import { path, type Lang } from '../../i18n/routes';
+import {
+  formatDate,
+  getLocalizedEntry,
+  hasTranslation,
+  isoDate,
+  readingTime,
+  useT,
+} from '../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  slug: string;
+}
+
+const { lang, slug } = Astro.props;
+const t = useT(lang);
+
+const article = await getLocalizedEntry('posts', lang, slug);
+if (!article) {
+  throw new Error(`Article introuvable : ${lang}/${slug}`);
+}
+
+const { Content, headings } = await render(article);
+const traduit = await hasTranslation('posts', lang, slug);
+
+// Sommaire limité aux titres de niveau 2 : au-delà, il devient une seconde
+// table des matières illisible sur mobile.
+const sommaire = headings.filter((titre) => titre.depth === 2);
+---
+
+<BaseLayout
+  lang={lang}
+  routeKey="blog"
+  slug={slug}
+  hasTranslation={traduit}
+  title={article.data.titre}
+  description={article.data.resume}
+  image={article.data.image}
+  type="article"
+  publishedTime={article.data.date.toISOString()}
+>
+  <article class="container-page py-12 sm:py-16">
+    <a
+      href={path(lang, 'blog')}
+      class="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-accent"
+    >
+      <Icon name="arrow-left" size={15} />
+      {t('blog.back')}
+    </a>
+
+    <header class="max-w-3xl">
+      <div class="label-mono mb-4 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <time datetime={isoDate(article.data.date)}>{formatDate(article.data.date, lang)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{readingTime(article.body)} {t('blog.readingTime')}</span>
+      </div>
+
+      <h1 class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+        {article.data.titre}
+      </h1>
+      <p class="mt-4 text-lg text-muted">{article.data.resume}</p>
+
+      {
+        article.data.tags.length > 0 && (
+          <ul class="mt-5 flex flex-wrap gap-1.5">
+            {article.data.tags.map((tag) => (
+              <li>
+                <Tag>{tag}</Tag>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+
+      {
+        article.data.maj && (
+          <p class="mt-4 text-sm text-muted">
+            {t('blog.updatedOn')} <time datetime={isoDate(article.data.maj)}>{formatDate(article.data.maj, lang)}</time>
+          </p>
+        )
+      }
+    </header>
+
+    {
+      article.data.image && (
+        <img
+          src={article.data.image}
+          alt={article.data.imageAlt ?? ''}
+          loading="lazy"
+          decoding="async"
+          class="mt-10 w-full rounded-xl border border-line object-cover"
+        />
+      )
+    }
+
+    <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-14">
+      {/*
+        `min-w-0` est indispensable : par défaut une cellule de grille refuse de
+        devenir plus étroite que son contenu, et un bloc de code à longues lignes
+        élargit alors toute la page sur mobile.
+      */}
+      <div class="prose min-w-0 max-w-2xl">
+        <Content />
+      </div>
+
+      {
+        sommaire.length > 1 && (
+          <aside class="order-first lg:order-none lg:sticky lg:top-24 lg:self-start">
+            <nav class="rounded-xl border border-line bg-surface p-5" aria-labelledby="sommaire">
+              <p class="label-mono mb-3" id="sommaire">
+                {t('blog.toc')}
+              </p>
+              <ol class="space-y-2 text-sm">
+                {sommaire.map((titre) => (
+                  <li>
+                    <a href={`#${titre.slug}`} class="text-muted transition-colors hover:text-accent">
+                      {titre.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </aside>
+        )
+      }
+    </div>
+  </article>
+</BaseLayout>

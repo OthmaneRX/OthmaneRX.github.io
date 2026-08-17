@@ -1,0 +1,45 @@
+{
+  "nom": "Othmane TAIRECH",
+  "initiales": "OT",
+  "photo": "/uploads/othmane-tairech.jpg",
+  "photoAlt": {
+    "fr": "Portrait d'Othmane TAIRECH",
+    "en": "Portrait of Othmane TAIRECH"
+  },
+  "titre": {
+    "fr": "Étudiant ingénieur Informatique & Réseaux",
+    "en": "Computer Science & Networks engineering student"
+  },
+  "specialite": {
+    "fr": "Cybersécurité · DevOps & Infrastructure",
+    "en": "Cybersecurity · DevOps & Infrastructure"
+  },
+  "accroche": {
+    "fr": "Je construis et j'exploite des infrastructures à grande échelle chez BNP Paribas — Kubernetes, CI/CD, monitoring. Je me spécialise aujourd'hui en cybersécurité à Télécom SudParis : comprendre les systèmes de l'intérieur pour savoir les défendre.",
+    "en": "I build and operate large-scale infrastructure at BNP Paribas — Kubernetes, CI/CD, monitoring. I'm now specialising in cybersecurity at Télécom SudParis: understanding systems from the inside to know how to defend them."
+  },
+  "bio": {
+    "fr": "Étudiant ingénieur en informatique et réseaux à Télécom SudParis (Institut Polytechnique de Paris), actuellement en alternance comme ingénieur ITOps / DevOps chez BNP Paribas. J'y travaille au quotidien sur Docker, Kubernetes, les pipelines CI/CD GitLab, l'automatisation Ansible et le monitoring d'infrastructures à grande échelle.\n\nCette expérience de l'exploitation me donne un angle concret sur la sécurité : je sais où sont les surfaces d'exposition, ce que produisent les sources de logs, et comment une chaîne de déploiement peut être détournée. C'est cet angle que je veux approfondir en rejoignant une équipe cybersécurité pour ma dernière année d'école d'ingénieur.",
+    "en": "Computer science and networks engineering student at Télécom SudParis (Institut Polytechnique de Paris), currently working as an ITOps / DevOps engineer apprentice at BNP Paribas. My daily work covers Docker, Kubernetes, GitLab CI/CD pipelines, Ansible automation and monitoring of large-scale infrastructure.\n\nThat operations background gives me a concrete angle on security: I know where the exposure surfaces are, what the log sources actually produce, and how a deployment chain can be subverted. That's the angle I want to take further by joining a cybersecurity team for my final year of engineering school."
+  },
+  "statut": {
+    "actif": true,
+    "texte": {
+      "fr": "Recherche une alternance en cybersécurité — rentrée 2026",
+      "en": "Looking for a cybersecurity apprenticeship — starting 2026"
+    }
+  },
+  "localisation": {
+    "fr": "Île-de-France",
+    "en": "Paris area, France"
+  },
+  "email": "othmane.tairech@gmail.com",
+  "liens": {
+    "linkedin": "https://www.linkedin.com/in/othmane-tairech/",
+    "github": "https://github.com/OthmaneRX"
+  },
+  "cv": {
+    "fr": "/cv/CV-Othmane-TAIRECH.pdf",
+    "en": "/cv/CV-Othmane-TAIRECH.pdf"
+  }
+}

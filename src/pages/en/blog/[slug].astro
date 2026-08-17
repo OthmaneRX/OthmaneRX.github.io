@@ -1,0 +1,15 @@
+---
+import PostDetail from '../../../components/pages/PostDetail.astro';
+import { getLocalized, slugOf } from '../../../i18n/utils';
+
+export async function getStaticPaths() {
+  const articles = await getLocalized('posts', 'en');
+  return articles
+    .filter((article) => !article.data.brouillon)
+    .map((article) => ({ params: { slug: slugOf(article) } }));
+}
+
+const { slug } = Astro.params;
+---
+
+<PostDetail lang="en" slug={slug!} />

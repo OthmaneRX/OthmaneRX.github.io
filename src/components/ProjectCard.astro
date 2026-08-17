@@ -1,0 +1,81 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { path, type Lang } from '../i18n/routes';
+import { slugOf, useT } from '../i18n/utils';
+import Tag from './Tag.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  projet: CollectionEntry<'projects'>;
+  lang: Lang;
+}
+
+const { projet, lang } = Astro.props;
+const t = useT(lang);
+
+const href = path(lang, 'projects', slugOf(projet));
+
+// Au-delà de 4 technos la carte devient illisible : on résume le reste.
+const TECHNOS_VISIBLES = 4;
+const technos = projet.data.technos.slice(0, TECHNOS_VISIBLES);
+const restantes = projet.data.technos.length - technos.length;
+---
+
+<article
+  class="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-accent/50"
+>
+  {
+    projet.data.image && (
+      <img
+        src={projet.data.image}
+        alt={projet.data.imageAlt ?? ''}
+        loading="lazy"
+        decoding="async"
+        class="aspect-16/9 w-full border-b border-line object-cover"
+      />
+    )
+  }
+
+  <div class="flex flex-1 flex-col p-5">
+    <div class="mb-3 flex items-center gap-2">
+      <span class="label-mono">{projet.data.periode}</span>
+    </div>
+
+    <h3 class="text-lg leading-snug font-semibold tracking-tight">
+      {/*
+        Le lien couvre toute la carte via ::after : un seul lien pour les
+        lecteurs d'écran, mais toute la surface reste cliquable.
+      */}
+      <a href={href} class="after:absolute after:inset-0 group-hover:text-accent">
+        {projet.data.titre}
+      </a>
+    </h3>
+
+    <p class="mt-2 line-clamp-3 text-sm text-muted">{projet.data.resume}</p>
+
+    {
+      technos.length > 0 && (
+        <ul class="mt-4 flex flex-wrap gap-1.5">
+          {technos.map((techno) => (
+            <li>
+              <Tag>{techno}</Tag>
+            </li>
+          ))}
+          {restantes > 0 && (
+            <li>
+              <Tag>+{restantes}</Tag>
+            </li>
+          )}
+        </ul>
+      )
+    }
+
+    <p
+      class="mt-5 inline-flex items-center gap-1.5 pt-1 text-sm font-medium text-accent transition-transform group-hover:translate-x-0.5"
+      aria-hidden="true"
+    >
+      {t('projects.readMore')}
+      <Icon name="arrow-right" size={15} />
+    </p>
+  </div>
+</article>

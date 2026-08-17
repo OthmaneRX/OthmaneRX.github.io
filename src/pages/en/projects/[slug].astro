@@ -1,0 +1,15 @@
+---
+import ProjectDetail from '../../../components/pages/ProjectDetail.astro';
+import { getLocalized, slugOf } from '../../../i18n/utils';
+
+export async function getStaticPaths() {
+  const projets = await getLocalized('projects', 'en');
+  return projets
+    .filter((projet) => !projet.data.brouillon)
+    .map((projet) => ({ params: { slug: slugOf(projet) } }));
+}
+
+const { slug } = Astro.params;
+---
+
+<ProjectDetail lang="en" slug={slug!} />

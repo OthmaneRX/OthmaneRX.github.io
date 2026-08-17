@@ -1,0 +1,156 @@
+---
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/inter/wght-italic.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '../styles/global.css';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { LOCALES, path, type Lang, type RouteKey } from '../i18n/routes';
+import { pick, useT } from '../i18n/utils';
+import profile from '../data/profile.json';
+import site from '../data/site.json';
+
+interface Props {
+  lang: Lang;
+  routeKey: RouteKey;
+  /** Slug de la fiche affichée, pour les liens de langue et le canonical. */
+  slug?: string;
+  /** Faux si cette fiche n'existe pas dans l'autre langue. */
+  hasTranslation?: boolean;
+  title: string;
+  description: string;
+  /** Chemin d'image pour les aperçus sociaux (par défaut : la photo de profil). */
+  image?: string;
+  type?: 'website' | 'article';
+  publishedTime?: string;
+  noindex?: boolean;
+}
+
+const {
+  lang,
+  routeKey,
+  slug,
+  hasTranslation = true,
+  title,
+  description,
+  image = profile.photo,
+  type = 'website',
+  publishedTime,
+  noindex = false,
+} = Astro.props;
+
+const t = useT(lang);
+
+// L'accueil porte déjà le nom complet : on évite « Othmane — Othmane ».
+const titreOnglet = routeKey === 'home' ? pick(site.titre, lang) : `${title} — ${profile.nom}`;
+
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const imageAbsolue = new URL(image, Astro.site);
+
+// hreflang : indique à Google la page équivalente dans l'autre langue.
+const alternates = LOCALES.map((locale) => ({
+  locale,
+  href: new URL(path(locale, routeKey, hasTranslation ? slug : undefined), Astro.site).href,
+}));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.nom,
+  jobTitle: pick(profile.titre, lang),
+  description: pick(site.description, lang),
+  email: `mailto:${profile.email}`,
+  url: site.url,
+  image: imageAbsolue.href,
+  sameAs: [profile.liens.linkedin, profile.liens.github].filter(Boolean),
+  knowsLanguage: ['fr', 'en'],
+};
+---
+
+<!doctype html>
+<html lang={lang} class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>{titreOnglet}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={profile.nom} />
+    <link rel="canonical" href={canonical.href} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    {
+      alternates.map((alt) => (
+        <link rel="alternate" hreflang={alt.locale} href={alt.href} />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={alternates[0]!.href} />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={profile.nom} />
+    <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_GB'} />
+    <meta property="og:title" content={titreOnglet} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={imageAbsolue.href} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={titreOnglet} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageAbsolue.href} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={profile.photo} />
+    <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+
+    {
+      site.sections.blog && (
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title={`${profile.nom} — ${t('blog.title')}`}
+          href={new URL(lang === 'fr' ? '/rss.xml' : '/en/rss.xml', Astro.site).href}
+        />
+      )
+    }
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
+
+    {/*
+      Applique le thème AVANT le premier rendu : sans ça, la page s'affiche
+      une fraction de seconde en clair avant de basculer en sombre.
+      Le site est sombre par défaut ; un choix explicite est mémorisé.
+    */}
+    <script is:inline>
+      (function () {
+        try {
+          var choix = localStorage.getItem('theme');
+          document.documentElement.classList.toggle('dark', choix !== 'light');
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+
+  <body class="flex min-h-screen flex-col">
+    <a
+      href="#contenu"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-accent-fg"
+    >
+      {t('nav.skipToContent')}
+    </a>
+
+    <Header lang={lang} routeKey={routeKey} slug={slug} hasTranslation={hasTranslation} />
+
+    <main id="contenu" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer lang={lang} />
+  </body>
+</html>

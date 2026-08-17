@@ -1,0 +1,284 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../Button.astro';
+import Icon from '../Icon.astro';
+import PageHeader from '../PageHeader.astro';
+import SectionHeading from '../SectionHeading.astro';
+import SkillGroup from '../SkillGroup.astro';
+import Tag from '../Tag.astro';
+import type { Lang } from '../../i18n/routes';
+import { formatMonth, formatRange, formatYearRange, getLocalized, pick, useT } from '../../i18n/utils';
+import { labelTypeExperience } from '../../i18n/taxonomies';
+import profile from '../../data/profile.json';
+import skills from '../../data/skills.json';
+import site from '../../data/site.json';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+
+// Le corps Markdown de chaque entrée (les puces de mission, les détails d'un
+// diplôme) est compilé ici, en amont du rendu.
+const experiences = await Promise.all(
+  (await getLocalized('experiences', lang))
+    .sort((a, b) => a.data.ordre - b.data.ordre || b.data.debut.localeCompare(a.data.debut))
+    .map(async (entry) => ({ entry, Content: (await render(entry)).Content })),
+);
+
+const formations = await Promise.all(
+  (await getLocalized('education', lang))
+    .sort((a, b) => b.data.debut.localeCompare(a.data.debut))
+    .map(async (entry) => ({ entry, Content: (await render(entry)).Content })),
+);
+
+const certifications = await Promise.all(
+  (await getLocalized('certifications', lang))
+    .sort((a, b) => a.data.ordre - b.data.ordre)
+    .map(async (entry) => ({ entry, Content: (await render(entry)).Content })),
+);
+---
+
+<BaseLayout
+  lang={lang}
+  routeKey="background"
+  title={t('background.title')}
+  description={t('background.subtitle')}
+>
+  <PageHeader title={t('background.title')} subtitle={t('background.subtitle')}>
+    <div class="mt-7">
+      <Button href={pick(profile.cv, lang)} icon="download" download>
+        {t('background.cta.cv')}
+      </Button>
+    </div>
+  </PageHeader>
+
+  <div class="container-page space-y-20 py-14 sm:py-20">
+    {/* ------------------------------------------------------ EXPÉRIENCE */}
+    {
+      experiences.length > 0 && (
+        <section aria-labelledby="experience">
+          <SectionHeading eyebrow="01" id="experience">
+            {t('background.experience')}
+          </SectionHeading>
+
+          <ol class="space-y-10">
+            {experiences.map(({ entry, Content }) => (
+              <li class="relative grid gap-3 border-l border-line pl-6 sm:grid-cols-[13rem_1fr] sm:gap-8 sm:border-l-0 sm:pl-0">
+                <span
+                  aria-hidden="true"
+                  class="absolute top-2 -left-[5px] size-[9px] rounded-full bg-accent sm:hidden"
+                />
+
+                <div class="sm:text-right">
+                  <p class="label-mono">{formatRange(entry.data.debut, entry.data.fin, lang)}</p>
+                  <p class="mt-1.5 hidden sm:block">
+                    <Tag>{labelTypeExperience(entry.data.type, lang)}</Tag>
+                  </p>
+                </div>
+
+                <div class="sm:border-l sm:border-line sm:pl-8">
+                  <h3 class="text-lg font-semibold tracking-tight">{entry.data.poste}</h3>
+                  <p class="mt-0.5 text-accent">
+                    {entry.data.url ? (
+                      <a href={entry.data.url} target="_blank" rel="noopener" class="link-underline">
+                        {entry.data.organisation}
+                      </a>
+                    ) : (
+                      entry.data.organisation
+                    )}
+                    {entry.data.lieu && <span class="text-muted"> · {entry.data.lieu}</span>}
+                  </p>
+
+                  <div class="prose mt-4 text-sm">
+                    <Content />
+                  </div>
+
+                  {entry.data.technos.length > 0 && (
+                    <ul class="mt-4 flex flex-wrap gap-1.5">
+                      {entry.data.technos.map((techno) => (
+                        <li>
+                          <Tag>{techno}</Tag>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+
+    {/* -------------------------------------------------------- FORMATION */}
+    {
+      formations.length > 0 && (
+        <section aria-labelledby="formation">
+          <SectionHeading eyebrow="02" id="formation">
+            {t('background.education')}
+          </SectionHeading>
+
+          <ol class="space-y-10">
+            {formations.map(({ entry, Content }) => (
+              <li class="grid gap-3 sm:grid-cols-[13rem_1fr] sm:gap-8">
+                <div class="sm:text-right">
+                  <p class="label-mono">{formatYearRange(entry.data.debut, entry.data.fin)}</p>
+                  {entry.data.enCours && (
+                    <p class="mt-1.5 hidden sm:block">
+                      <Tag variant="accent">{t('background.status.inProgress')}</Tag>
+                    </p>
+                  )}
+                </div>
+
+                <div class="sm:border-l sm:border-line sm:pl-8">
+                  <h3 class="text-lg font-semibold tracking-tight">{entry.data.diplome}</h3>
+                  <p class="mt-0.5 text-accent">{entry.data.etablissement}</p>
+
+                  {entry.data.mention && (
+                    <p class="mt-2 text-sm font-medium text-muted">★ {entry.data.mention}</p>
+                  )}
+
+                  <div class="prose mt-3 text-sm">
+                    <Content />
+                  </div>
+
+                  {entry.data.enseignements.length > 0 && (
+                    <div class="mt-4">
+                      <p class="label-mono mb-2">{t('background.courses')}</p>
+                      <ul class="flex flex-wrap gap-1.5">
+                        {entry.data.enseignements.map((cours) => (
+                          <li>
+                            <Tag>{cours}</Tag>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+
+    {/* --------------------------------------------------- CERTIFICATIONS */}
+    {
+      site.sections.certifications && certifications.length > 0 && (
+        <section aria-labelledby="certifications">
+          <SectionHeading eyebrow="03" id="certifications">
+            {t('background.certifications')}
+          </SectionHeading>
+
+          <ul class="grid gap-4 sm:grid-cols-2">
+            {certifications.map(({ entry, Content }) => (
+              <li class="flex flex-col rounded-xl border border-line bg-surface p-5">
+                <div class="mb-2 flex items-start justify-between gap-3">
+                  <h3 class="font-semibold tracking-tight">{entry.data.nom}</h3>
+                  <span
+                    class:list={[
+                      'inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[0.68rem]',
+                      entry.data.statut === 'obtenue'
+                        ? 'border-accent/35 bg-accent-soft text-accent'
+                        : 'border-line bg-surface-2 text-muted',
+                    ]}
+                  >
+                    <Icon name={entry.data.statut === 'obtenue' ? 'check' : 'clock'} size={12} />
+                    {entry.data.statut === 'obtenue'
+                      ? t('background.status.done')
+                      : t('background.status.inProgress')}
+                  </span>
+                </div>
+
+                <p class="text-sm text-muted">
+                  {entry.data.organisme}
+                  {entry.data.date && <span> · {formatMonth(entry.data.date, lang)}</span>}
+                </p>
+
+                <div class="prose mt-3 text-sm">
+                  <Content />
+                </div>
+
+                {entry.data.url && (
+                  <a
+                    href={entry.data.url}
+                    target="_blank"
+                    rel="noopener"
+                    class="link-underline mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent"
+                  >
+                    {t('background.credential')}
+                    <Icon name="external" size={13} />
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {/* ------------------------------------------------------ COMPÉTENCES */}
+    <section aria-labelledby="competences">
+      <SectionHeading eyebrow="04" id="competences">
+        {t('background.skills')}
+      </SectionHeading>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        {
+          skills.groupes.map((groupe) => (
+            <SkillGroup
+              nom={pick(groupe.nom, lang)}
+              niveau={groupe.niveau}
+              items={pick(groupe.items, lang)}
+            />
+          ))
+        }
+      </div>
+
+      <div class="mt-10 grid gap-8 sm:grid-cols-2">
+        <div>
+          <h3 class="label-mono mb-3">{t('background.languages')}</h3>
+          <ul class="space-y-2.5">
+            {
+              skills.langues.map((langue) => (
+                <li class="flex items-center justify-between gap-4">
+                  <span class="text-sm">
+                    <span class="font-medium">{pick(langue.nom, lang)}</span>
+                    <span class="text-muted"> — {pick(langue.detail, lang)}</span>
+                  </span>
+                  <span class="flex shrink-0 gap-1" aria-hidden="true">
+                    {Array.from({ length: 5 }, (_, i) => (
+                      <span
+                        class:list={[
+                          'size-1.5 rounded-full',
+                          i < langue.niveau ? 'bg-accent' : 'bg-line',
+                        ]}
+                      />
+                    ))}
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="label-mono mb-3">{t('background.interests')}</h3>
+          <ul class="flex flex-wrap gap-1.5">
+            {
+              pick(skills.interets, lang).map((interet) => (
+                <li>
+                  <Tag>{interet}</Tag>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

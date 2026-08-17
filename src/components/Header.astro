@@ -1,0 +1,141 @@
+---
+import { path, type Lang, type RouteKey } from '../i18n/routes';
+import { useT } from '../i18n/utils';
+import site from '../data/site.json';
+import profile from '../data/profile.json';
+import ThemeToggle from './ThemeToggle.astro';
+import LangSwitch from './LangSwitch.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  routeKey: RouteKey;
+  slug?: string;
+  hasTranslation?: boolean;
+}
+
+const { lang, routeKey, slug, hasTranslation = true } = Astro.props;
+const t = useT(lang);
+
+// Les interrupteurs de `site.json` permettent de masquer une rubrique entière
+// sans toucher au code.
+const liens = (
+  [
+    { key: 'projects', actif: site.sections.projets, label: t('nav.projects') },
+    { key: 'background', actif: site.sections.parcours, label: t('nav.background') },
+    { key: 'blog', actif: site.sections.blog, label: t('nav.blog') },
+    { key: 'contact', actif: site.sections.contact, label: t('nav.contact') },
+  ] satisfies Array<{ key: RouteKey; actif: boolean; label: string }>
+).filter((lien) => lien.actif);
+---
+
+<header
+  class="sticky top-0 z-50 border-b border-line/80 bg-bg/85 backdrop-blur-md supports-[backdrop-filter]:bg-bg/70"
+>
+  <div class="container-page flex h-16 items-center justify-between gap-4">
+    <a
+      href={path(lang, 'home')}
+      class="group flex items-center gap-2.5 rounded-lg"
+      aria-current={routeKey === 'home' ? 'page' : undefined}
+    >
+      <span
+        class="grid size-9 shrink-0 place-items-center rounded-lg bg-accent font-mono text-sm font-bold text-accent-fg"
+        aria-hidden="true">{profile.initiales}</span
+      >
+      <span class="hidden text-sm font-semibold tracking-tight sm:block">{profile.nom}</span>
+    </a>
+
+    <nav class="hidden items-center gap-1 md:flex" aria-label={t('nav.menu')}>
+      {
+        liens.map((lien) => (
+          <a
+            href={path(lang, lien.key)}
+            class:list={[
+              'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+              routeKey === lien.key
+                ? 'bg-accent-soft text-accent'
+                : 'text-muted hover:bg-surface hover:text-fg',
+            ]}
+            aria-current={routeKey === lien.key ? 'page' : undefined}
+          >
+            {lien.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <LangSwitch lang={lang} routeKey={routeKey} slug={slug} hasTranslation={hasTranslation} />
+      <ThemeToggle lang={lang} />
+
+      <button
+        type="button"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="menu-mobile"
+        aria-label={t('nav.menu')}
+        class="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-muted transition-colors hover:border-accent hover:text-accent md:hidden"
+      >
+        <span data-menu-icon="open"><Icon name="menu" size={18} /></span>
+        <span data-menu-icon="close" hidden><Icon name="close" size={18} /></span>
+      </button>
+    </div>
+  </div>
+
+  <nav
+    id="menu-mobile"
+    hidden
+    class="border-t border-line bg-bg md:hidden"
+    aria-label={t('nav.menu')}
+  >
+    <div class="container-page flex flex-col py-3">
+      {
+        liens.map((lien) => (
+          <a
+            href={path(lang, lien.key)}
+            class:list={[
+              'rounded-lg px-3 py-3 text-base font-medium transition-colors',
+              routeKey === lien.key ? 'bg-accent-soft text-accent' : 'text-fg hover:bg-surface',
+            ]}
+            aria-current={routeKey === lien.key ? 'page' : undefined}
+          >
+            {lien.label}
+          </a>
+        ))
+      }
+    </div>
+  </nav>
+</header>
+
+<script>
+  const bouton = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('#menu-mobile');
+  const iconeOuvrir = document.querySelector<HTMLElement>('[data-menu-icon="open"]');
+  const iconeFermer = document.querySelector<HTMLElement>('[data-menu-icon="close"]');
+
+  function afficher(ouvert: boolean) {
+    if (!bouton || !menu) return;
+    menu.hidden = !ouvert;
+    bouton.setAttribute('aria-expanded', String(ouvert));
+    if (iconeOuvrir) iconeOuvrir.hidden = ouvert;
+    if (iconeFermer) iconeFermer.hidden = !ouvert;
+  }
+
+  bouton?.addEventListener('click', () => {
+    // `hidden` peut valoir 'until-found' et pas seulement un booléen.
+    afficher(Boolean(menu?.hidden ?? true));
+  });
+
+  // Échap ferme le menu, et on le referme si l'écran repasse en desktop
+  // pour éviter un état incohérent après rotation ou redimensionnement.
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menu && !menu.hidden) {
+      afficher(false);
+      bouton?.focus();
+    }
+  });
+
+  window.matchMedia('(min-width: 768px)').addEventListener('change', (event) => {
+    if (event.matches) afficher(false);
+  });
+</script>

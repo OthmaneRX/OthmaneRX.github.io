@@ -1,0 +1,166 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../Button.astro';
+import Icon from '../Icon.astro';
+import Tag from '../Tag.astro';
+import { path, type Lang } from '../../i18n/routes';
+import { getLocalized, getLocalizedEntry, hasTranslation, slugOf, useT } from '../../i18n/utils';
+import { labelCategorie } from '../../i18n/taxonomies';
+
+interface Props {
+  lang: Lang;
+  slug: string;
+}
+
+const { lang, slug } = Astro.props;
+const t = useT(lang);
+
+const projet = await getLocalizedEntry('projects', lang, slug);
+if (!projet) {
+  throw new Error(`Projet introuvable : ${lang}/${slug}`);
+}
+
+const { Content } = await render(projet);
+const traduit = await hasTranslation('projects', lang, slug);
+
+// La navigation précédent/suivant suit le même ordre que la page liste.
+const tous = (await getLocalized('projects', lang))
+  .filter((entry) => !entry.data.brouillon)
+  .sort((a, b) => a.data.ordre - b.data.ordre);
+
+const index = tous.findIndex((entry) => slugOf(entry) === slug);
+const precedent = index > 0 ? tous[index - 1] : undefined;
+const suivant = index >= 0 && index < tous.length - 1 ? tous[index + 1] : undefined;
+
+const liens = [
+  projet.data.liens.repo && {
+    href: projet.data.liens.repo,
+    label: t('projects.repo'),
+    icon: 'github' as const,
+  },
+  projet.data.liens.demo && {
+    href: projet.data.liens.demo,
+    label: t('projects.demo'),
+    icon: 'external' as const,
+  },
+].filter(Boolean) as Array<{ href: string; label: string; icon: 'github' | 'external' }>;
+---
+
+<BaseLayout
+  lang={lang}
+  routeKey="projects"
+  slug={slug}
+  hasTranslation={traduit}
+  title={projet.data.titre}
+  description={projet.data.resume}
+  image={projet.data.image}
+  type="article"
+>
+  <article class="container-page py-12 sm:py-16">
+    <a
+      href={path(lang, 'projects')}
+      class="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-accent"
+    >
+      <Icon name="arrow-left" size={15} />
+      {t('projects.back')}
+    </a>
+
+    <header class="max-w-3xl">
+      <div class="mb-4 flex flex-wrap items-center gap-2">
+        <Tag variant="accent">{labelCategorie(projet.data.categorie, lang)}</Tag>
+        <span class="label-mono">{projet.data.periode}</span>
+      </div>
+
+      <h1 class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+        {projet.data.titre}
+      </h1>
+      <p class="mt-4 text-lg text-muted">{projet.data.resume}</p>
+
+      {
+        liens.length > 0 && (
+          <div class="mt-7 flex flex-wrap gap-3">
+            {liens.map((lien) => (
+              <Button href={lien.href} variant="secondaire" icon={lien.icon} external>
+                {lien.label}
+              </Button>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    {
+      projet.data.image && (
+        <img
+          src={projet.data.image}
+          alt={projet.data.imageAlt ?? ''}
+          loading="lazy"
+          decoding="async"
+          class="mt-10 w-full rounded-xl border border-line object-cover"
+        />
+      )
+    }
+
+    <div class="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-14">
+      {/* `min-w-0` : sans ça, un tableau ou un bloc de code large élargit la page. */}
+      <div class="prose min-w-0 max-w-none">
+        <Content />
+      </div>
+
+      {
+        projet.data.technos.length > 0 && (
+          <aside class="lg:sticky lg:top-24 lg:self-start">
+            <div class="rounded-xl border border-line bg-surface p-5">
+              <h2 class="label-mono mb-3">{t('projects.stack')}</h2>
+              <ul class="flex flex-wrap gap-1.5">
+                {projet.data.technos.map((techno) => (
+                  <li>
+                    <Tag>{techno}</Tag>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </aside>
+        )
+      }
+    </div>
+
+    {
+      (precedent || suivant) && (
+        <nav
+          class="mt-16 grid gap-4 border-t border-line pt-8 sm:grid-cols-2"
+          aria-label={t('projects.title')}
+        >
+          {precedent ? (
+            <a
+              href={path(lang, 'projects', slugOf(precedent))}
+              class="group rounded-xl border border-line bg-surface p-5 transition-colors hover:border-accent/50"
+            >
+              <span class="label-mono mb-1.5 flex items-center gap-1.5">
+                <Icon name="arrow-left" size={13} />
+                {t('projects.prev')}
+              </span>
+              <span class="font-medium group-hover:text-accent">{precedent.data.titre}</span>
+            </a>
+          ) : (
+            <div />
+          )}
+
+          {suivant && (
+            <a
+              href={path(lang, 'projects', slugOf(suivant))}
+              class="group rounded-xl border border-line bg-surface p-5 transition-colors hover:border-accent/50 sm:text-right"
+            >
+              <span class="label-mono mb-1.5 flex items-center gap-1.5 sm:justify-end">
+                {t('projects.next')}
+                <Icon name="arrow-right" size={13} />
+              </span>
+              <span class="font-medium group-hover:text-accent">{suivant.data.titre}</span>
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </article>
+</BaseLayout>

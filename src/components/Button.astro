@@ -1,0 +1,46 @@
+---
+import Icon from './Icon.astro';
+import type { IconName } from './icons';
+
+interface Props {
+  href: string;
+  variant?: 'primaire' | 'secondaire';
+  icon?: IconName;
+  /** Place l'icône après le libellé (flèche « suivant », lien externe…). */
+  iconAfter?: boolean;
+  external?: boolean;
+  download?: boolean;
+  class?: string;
+  ariaLabel?: string;
+}
+
+const {
+  href,
+  variant = 'primaire',
+  icon,
+  iconAfter = false,
+  external = false,
+  download = false,
+  class: className = '',
+  ariaLabel,
+} = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={[
+    'inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors',
+    variant === 'primaire'
+      ? 'bg-accent text-accent-fg hover:bg-accent-hover'
+      : 'border border-line bg-surface text-fg hover:border-accent hover:text-accent',
+    className,
+  ]}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener' : undefined}
+  download={download ? '' : undefined}
+  aria-label={ariaLabel}
+>
+  {icon && !iconAfter && <Icon name={icon} size={17} />}
+  <slot />
+  {icon && iconAfter && <Icon name={icon} size={17} />}
+</a>

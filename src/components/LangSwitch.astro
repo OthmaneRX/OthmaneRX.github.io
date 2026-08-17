@@ -1,0 +1,32 @@
+---
+import { otherLang, path, type Lang, type RouteKey } from '../i18n/routes';
+import { useT } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  routeKey: RouteKey;
+  slug?: string;
+  /** Faux si la page courante n'a pas d'équivalent traduit. */
+  hasTranslation?: boolean;
+}
+
+const { lang, routeKey, slug, hasTranslation = true } = Astro.props;
+const t = useT(lang);
+
+const cible = otherLang(lang);
+
+// Sans traduction de la fiche, on renvoie vers l'index de la même rubrique
+// plutôt que vers une page 404.
+const href = hasTranslation && slug ? path(cible, routeKey, slug) : path(cible, routeKey);
+---
+
+<a
+  href={href}
+  hreflang={cible}
+  lang={cible}
+  class="label-mono inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-[0.7rem] text-muted transition-colors hover:border-accent hover:text-accent"
+  aria-label={t('lang.switch')}
+  title={t('lang.switch')}
+>
+  <span aria-hidden="true" class="font-semibold text-fg">{cible.toUpperCase()}</span>
+</a>

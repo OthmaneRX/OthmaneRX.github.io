@@ -1,0 +1,679 @@
+####################################################################
+# CONFIGURATION DE L'ADMINISTRATION
+#
+# Ce fichier décrit les formulaires visibles sur /admin.
+# Chaque champ correspond exactement à un champ des schémas définis dans
+# src/content.config.ts : si tu ajoutes un champ ici, ajoute-le aussi là-bas,
+# sinon le build échouera (c'est voulu — ça évite les pages cassées).
+####################################################################
+
+backend:
+  name: github
+  repo: OthmaneRX/OthmaneRX.github.io
+  branch: main
+  # ↓ DÉCOMMENTE cette ligne après avoir déployé le worker Cloudflare
+  #   (procédure complète dans docs/ADMIN.md). Elle n'est nécessaire QUE
+  #   pour éditer en ligne ; l'édition locale fonctionne sans.
+  # base_url: https://TON-WORKER.workers.dev
+
+# Chaque enregistrement écrit directement sur `main` : pas de brouillons
+# côté Git, ce qui évite d'avoir à gérer des branches à la main.
+publish_mode: simple
+
+site_url: https://othmanerx.github.io
+display_url: https://othmanerx.github.io
+
+# Les images déposées atterrissent dans public/uploads/ et sont référencées
+# par /uploads/... dans le contenu.
+media_folder: public/uploads
+public_folder: /uploads
+
+# Nettoie les accents dans les noms de fichiers : « Étude — Sécurité »
+# devient « etude-securite » et non un slug illisible.
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: '-'
+
+####################################################################
+# LANGUES
+#
+# structure: multiple_folders  ->  src/content/<collection>/<langue>/<slug>.md
+#
+# Sur chaque champ :
+#   i18n: true       -> à saisir dans les deux langues (textes)
+#   i18n: duplicate  -> saisi une seule fois, recopié (dates, technos, liens)
+####################################################################
+i18n:
+  structure: multiple_folders
+  locales: [fr, en]
+  default_locale: fr
+
+collections:
+  ##################################################################
+  # RÉGLAGES GÉNÉRAUX (fichiers uniques)
+  ##################################################################
+  - name: reglages
+    label: Réglages
+    description: Ton profil, tes compétences et les options du site.
+    files:
+      - name: profil
+        label: Profil
+        file: src/data/profile.json
+        description: Nom, titre, bio, photo, liens et CV.
+        fields:
+          - { label: Nom complet, name: nom, widget: string }
+          - {
+              label: Initiales,
+              name: initiales,
+              widget: string,
+              hint: 'Affichées dans le logo en haut à gauche (ex. OT)',
+            }
+          - {
+              label: Photo de profil,
+              name: photo,
+              widget: image,
+              required: false,
+              hint: 'Format carré recommandé, au moins 640 × 640 px',
+            }
+          - label: Description de la photo
+            name: photoAlt
+            widget: object
+            hint: "Lue par les lecteurs d'écran"
+            fields:
+              - { label: Français, name: fr, widget: string }
+              - { label: English, name: en, widget: string }
+
+          - label: Titre
+            name: titre
+            widget: object
+            hint: 'Ta fonction principale, affichée sous ton nom'
+            fields:
+              - { label: Français, name: fr, widget: string }
+              - { label: English, name: en, widget: string }
+
+          - label: Spécialité
+            name: specialite
+            widget: object
+            hint: 'Ligne secondaire, en petites capitales'
+            fields:
+              - { label: Français, name: fr, widget: string }
+              - { label: English, name: en, widget: string }
+
+          - label: Accroche
+            name: accroche
+            widget: object
+            hint: "2 à 3 phrases affichées en haut de l'accueil"
+            fields:
+              - { label: Français, name: fr, widget: text }
+              - { label: English, name: en, widget: text }
+
+          - label: Biographie
+            name: bio
+            widget: object
+            hint: 'Version longue, en réserve pour une future page « À propos »'
+            fields:
+              - { label: Français, name: fr, widget: text }
+              - { label: English, name: en, widget: text }
+
+          - label: Statut de recherche
+            name: statut
+            widget: object
+            fields:
+              - {
+                  label: Afficher la pastille,
+                  name: actif,
+                  widget: boolean,
+                  default: true,
+                }
+              - label: Texte
+                name: texte
+                widget: object
+                fields:
+                  - { label: Français, name: fr, widget: string }
+                  - { label: English, name: en, widget: string }
+
+          - label: Localisation
+            name: localisation
+            widget: object
+            fields:
+              - { label: Français, name: fr, widget: string }
+              - { label: English, name: en, widget: string }
+
+          - { label: Adresse e-mail, name: email, widget: string }
+
+          - label: Liens
+            name: liens
+            widget: object
+            fields:
+              - { label: LinkedIn, name: linkedin, widget: string, required: false }
+              - { label: GitHub, name: github, widget: string, required: false }
+
+          - label: CV (PDF)
+            name: cv
+            widget: object
+            hint: 'Dépose un nouveau PDF pour remplacer le CV téléchargeable'
+            fields:
+              - {
+                  label: Version française,
+                  name: fr,
+                  widget: file,
+                  media_folder: /public/cv,
+                  public_folder: /cv,
+                }
+              - {
+                  label: Version anglaise,
+                  name: en,
+                  widget: file,
+                  media_folder: /public/cv,
+                  public_folder: /cv,
+                }
+
+      - name: competences
+        label: Compétences
+        file: src/data/skills.json
+        description: Groupes de compétences, langues et centres d'intérêt.
+        fields:
+          - label: Groupes de compétences
+            name: groupes
+            widget: list
+            label_singular: Groupe
+            summary: '{{fields.nom.fr}}'
+            fields:
+              - {
+                  label: Identifiant,
+                  name: cle,
+                  widget: string,
+                  hint: 'Sans espace ni accent (ex. reseaux)',
+                }
+              - label: Nom du groupe
+                name: nom
+                widget: object
+                fields:
+                  - { label: Français, name: fr, widget: string }
+                  - { label: English, name: en, widget: string }
+              - {
+                  label: Niveau,
+                  name: niveau,
+                  widget: number,
+                  value_type: int,
+                  min: 1,
+                  max: 5,
+                  default: 3,
+                  hint: 'De 1 à 5, affiché sous forme de points',
+                }
+              - label: Compétences
+                name: items
+                widget: object
+                fields:
+                  - {
+                      label: Français,
+                      name: fr,
+                      widget: list,
+                      allow_add: true,
+                      field: { label: Compétence, name: item, widget: string },
+                    }
+                  - {
+                      label: English,
+                      name: en,
+                      widget: list,
+                      allow_add: true,
+                      field: { label: Skill, name: item, widget: string },
+                    }
+
+          - label: Langues
+            name: langues
+            widget: list
+            label_singular: Langue
+            summary: '{{fields.nom.fr}}'
+            fields:
+              - label: Nom
+                name: nom
+                widget: object
+                fields:
+                  - { label: Français, name: fr, widget: string }
+                  - { label: English, name: en, widget: string }
+              - {
+                  label: Niveau,
+                  name: niveau,
+                  widget: number,
+                  value_type: int,
+                  min: 1,
+                  max: 5,
+                  default: 4,
+                }
+              - label: Détail
+                name: detail
+                widget: object
+                hint: 'Ex. « Avancé — C1 »'
+                fields:
+                  - { label: Français, name: fr, widget: string }
+                  - { label: English, name: en, widget: string }
+
+          - label: Centres d'intérêt
+            name: interets
+            widget: object
+            fields:
+              - {
+                  label: Français,
+                  name: fr,
+                  widget: list,
+                  field: { label: Intérêt, name: item, widget: string },
+                }
+              - {
+                  label: English,
+                  name: en,
+                  widget: list,
+                  field: { label: Interest, name: item, widget: string },
+                }
+
+      - name: site
+        label: Options du site
+        file: src/data/site.json
+        description: Référencement, sections visibles et formulaire de contact.
+        fields:
+          - { label: Adresse du site, name: url, widget: string }
+          - { label: Dépôt GitHub, name: repo, widget: string }
+
+          - label: Titre du site
+            name: titre
+            widget: object
+            hint: "Affiché dans l'onglet du navigateur et sur Google"
+            fields:
+              - { label: Français, name: fr, widget: string }
+              - { label: English, name: en, widget: string }
+
+          - label: Description du site
+            name: description
+            widget: object
+            hint: 'Le texte qui apparaît sous le titre dans les résultats Google'
+            fields:
+              - { label: Français, name: fr, widget: text }
+              - { label: English, name: en, widget: text }
+
+          - label: Sections visibles
+            name: sections
+            widget: object
+            hint: 'Décoche pour masquer une rubrique entière du site'
+            fields:
+              - { label: Projets, name: projets, widget: boolean, default: true }
+              - { label: Parcours, name: parcours, widget: boolean, default: true }
+              - { label: Certifications, name: certifications, widget: boolean, default: true }
+              - { label: Blog, name: blog, widget: boolean, default: true }
+              - { label: Contact, name: contact, widget: boolean, default: true }
+
+          - label: Formulaire de contact
+            name: contact
+            widget: object
+            fields:
+              - {
+                  label: Clé d'accès Web3Forms,
+                  name: web3formsKey,
+                  widget: string,
+                  required: false,
+                  hint: 'Clé gratuite à récupérer sur web3forms.com — laisse vide pour désactiver le formulaire',
+                }
+
+  ##################################################################
+  # PROJETS
+  ##################################################################
+  - name: projets
+    label: Projets
+    label_singular: Projet
+    description: Labs, études et réalisations techniques.
+    folder: src/content/projects
+    create: true
+    slug: '{{slug}}'
+    extension: md
+    format: yaml-frontmatter
+    i18n: true
+    summary: '{{titre}} — {{periode}}'
+    sortable_fields: [ordre, titre, periode]
+    view_filters:
+      - { label: Mis en avant, field: misEnAvant, pattern: true }
+      - { label: Brouillons, field: brouillon, pattern: true }
+    fields:
+      - { label: Titre, name: titre, widget: string, i18n: true }
+      - {
+          label: Résumé,
+          name: resume,
+          widget: text,
+          i18n: true,
+          hint: '1 à 2 phrases : sert sur la carte du projet et sur Google',
+        }
+      - {
+          label: Période,
+          name: periode,
+          widget: string,
+          i18n: true,
+          hint: 'Texte libre : « 2025 », « 2024 – 2025 », « En cours »…',
+        }
+      - label: Catégorie
+        name: categorie
+        widget: select
+        i18n: duplicate
+        default: cybersecurite
+        options:
+          - { label: Cybersécurité, value: cybersecurite }
+          - { label: DevOps, value: devops }
+          - { label: Réseau, value: reseau }
+          - { label: Web, value: web }
+      - {
+          label: Technologies,
+          name: technos,
+          widget: list,
+          i18n: duplicate,
+          required: false,
+          field: { label: Technologie, name: techno, widget: string },
+        }
+      - { label: Image de couverture, name: image, widget: image, required: false, i18n: duplicate }
+      - {
+          label: Description de l'image,
+          name: imageAlt,
+          widget: string,
+          required: false,
+          i18n: true,
+        }
+      - label: Liens
+        name: liens
+        widget: object
+        i18n: duplicate
+        required: false
+        fields:
+          - { label: Dépôt de code, name: repo, widget: string, required: false }
+          - { label: Démo en ligne, name: demo, widget: string, required: false }
+      - {
+          label: Mettre en avant,
+          name: misEnAvant,
+          widget: boolean,
+          default: false,
+          i18n: duplicate,
+          hint: "Affiche ce projet sur la page d'accueil",
+        }
+      - {
+          label: Ordre d'affichage,
+          name: ordre,
+          widget: number,
+          value_type: int,
+          default: 100,
+          i18n: duplicate,
+          hint: 'Plus le nombre est petit, plus le projet apparaît tôt',
+        }
+      - {
+          label: Brouillon,
+          name: brouillon,
+          widget: boolean,
+          default: false,
+          i18n: duplicate,
+          hint: 'Un brouillon est conservé mais jamais publié',
+        }
+      - { label: Contenu, name: body, widget: markdown, i18n: true }
+
+  ##################################################################
+  # EXPÉRIENCES
+  ##################################################################
+  - name: experiences
+    label: Expériences
+    label_singular: Expérience
+    description: Postes, alternances, stages et engagements associatifs.
+    folder: src/content/experiences
+    create: true
+    slug: '{{slug}}'
+    extension: md
+    format: yaml-frontmatter
+    i18n: true
+    summary: '{{poste}} — {{organisation}}'
+    sortable_fields: [ordre, debut, organisation]
+    fields:
+      - { label: Poste, name: poste, widget: string, i18n: true }
+      - { label: Organisation, name: organisation, widget: string, i18n: true }
+      - { label: Lieu, name: lieu, widget: string, required: false, i18n: true }
+      - {
+          label: Début,
+          name: debut,
+          widget: datetime,
+          format: 'YYYY-MM',
+          date_format: 'YYYY-MM',
+          time_format: false,
+          i18n: duplicate,
+        }
+      - {
+          label: Fin,
+          name: fin,
+          widget: datetime,
+          format: 'YYYY-MM',
+          date_format: 'YYYY-MM',
+          time_format: false,
+          required: false,
+          i18n: duplicate,
+          hint: 'Laisse vide si le poste est toujours en cours',
+        }
+      - label: Type
+        name: type
+        widget: select
+        i18n: duplicate
+        default: alternance
+        options:
+          - { label: Alternance, value: alternance }
+          - { label: Stage, value: stage }
+          - { label: CDI, value: cdi }
+          - { label: Associatif, value: associatif }
+          - { label: Autre, value: autre }
+      - {
+          label: Technologies,
+          name: technos,
+          widget: list,
+          required: false,
+          i18n: duplicate,
+          field: { label: Technologie, name: techno, widget: string },
+        }
+      - {
+          label: Site de l'organisation,
+          name: url,
+          widget: string,
+          required: false,
+          i18n: duplicate,
+        }
+      - {
+          label: Ordre d'affichage,
+          name: ordre,
+          widget: number,
+          value_type: int,
+          default: 100,
+          i18n: duplicate,
+          hint: "Plus le nombre est petit, plus l'expérience apparaît haut",
+        }
+      - {
+          label: Missions,
+          name: body,
+          widget: markdown,
+          i18n: true,
+          hint: 'Une liste à puces fonctionne bien ici',
+        }
+
+  ##################################################################
+  # FORMATION
+  ##################################################################
+  - name: formation
+    label: Formation
+    label_singular: Diplôme
+    description: Diplômes et parcours académique.
+    folder: src/content/education
+    create: true
+    slug: '{{slug}}'
+    extension: md
+    format: yaml-frontmatter
+    i18n: true
+    summary: '{{diplome}} — {{etablissement}}'
+    sortable_fields: [debut, diplome]
+    fields:
+      - { label: Diplôme, name: diplome, widget: string, i18n: true }
+      - { label: Établissement, name: etablissement, widget: string, i18n: true }
+      - { label: Lieu, name: lieu, widget: string, required: false, i18n: true }
+      - {
+          label: Début,
+          name: debut,
+          widget: datetime,
+          format: 'YYYY-MM',
+          date_format: 'YYYY-MM',
+          time_format: false,
+          i18n: duplicate,
+        }
+      - {
+          label: Fin,
+          name: fin,
+          widget: datetime,
+          format: 'YYYY-MM',
+          date_format: 'YYYY-MM',
+          time_format: false,
+          i18n: duplicate,
+          hint: 'Même mois que le début pour n’afficher qu’une année',
+        }
+      - {
+          label: Mention,
+          name: mention,
+          widget: string,
+          required: false,
+          i18n: true,
+          hint: 'Ex. « Mention Très Bien », « Major de promotion »',
+        }
+      - {
+          label: Enseignements principaux,
+          name: enseignements,
+          widget: list,
+          required: false,
+          i18n: true,
+          field: { label: Matière, name: matiere, widget: string },
+        }
+      - {
+          label: En cours,
+          name: enCours,
+          widget: boolean,
+          default: false,
+          i18n: duplicate,
+        }
+      - { label: Détails, name: body, widget: markdown, required: false, i18n: true }
+
+  ##################################################################
+  # CERTIFICATIONS
+  ##################################################################
+  - name: certifications
+    label: Certifications
+    label_singular: Certification
+    description: Certifications obtenues ou en préparation.
+    folder: src/content/certifications
+    create: true
+    slug: '{{slug}}'
+    extension: md
+    format: yaml-frontmatter
+    i18n: true
+    summary: '{{nom}} — {{organisme}}'
+    sortable_fields: [ordre, nom]
+    fields:
+      - { label: Nom, name: nom, widget: string, i18n: true }
+      - { label: Organisme, name: organisme, widget: string, i18n: true }
+      - {
+          label: Date,
+          name: date,
+          widget: datetime,
+          format: 'YYYY-MM',
+          date_format: 'YYYY-MM',
+          time_format: false,
+          required: false,
+          i18n: duplicate,
+        }
+      - label: Statut
+        name: statut
+        widget: select
+        i18n: duplicate
+        default: obtenue
+        options:
+          - { label: Obtenue, value: obtenue }
+          - { label: En cours, value: en-cours }
+      - {
+          label: Lien de vérification,
+          name: url,
+          widget: string,
+          required: false,
+          i18n: duplicate,
+        }
+      - {
+          label: Ordre d'affichage,
+          name: ordre,
+          widget: number,
+          value_type: int,
+          default: 100,
+          i18n: duplicate,
+        }
+      - { label: Description, name: body, widget: markdown, required: false, i18n: true }
+
+  ##################################################################
+  # ARTICLES
+  ##################################################################
+  - name: articles
+    label: Articles
+    label_singular: Article
+    description: Le blog.
+    folder: src/content/posts
+    create: true
+    slug: '{{slug}}'
+    extension: md
+    format: yaml-frontmatter
+    i18n: true
+    summary: '{{titre}}'
+    sortable_fields: [date, titre]
+    view_filters:
+      - { label: Brouillons, field: brouillon, pattern: true }
+    fields:
+      - { label: Titre, name: titre, widget: string, i18n: true }
+      - {
+          label: Résumé,
+          name: resume,
+          widget: text,
+          i18n: true,
+          hint: "Affiché dans la liste des articles et dans les résultats de recherche",
+        }
+      - {
+          label: Date de publication,
+          name: date,
+          widget: datetime,
+          format: 'YYYY-MM-DD',
+          date_format: 'YYYY-MM-DD',
+          time_format: false,
+          i18n: duplicate,
+        }
+      - {
+          label: Date de mise à jour,
+          name: maj,
+          widget: datetime,
+          format: 'YYYY-MM-DD',
+          date_format: 'YYYY-MM-DD',
+          time_format: false,
+          required: false,
+          i18n: duplicate,
+        }
+      - {
+          label: Tags,
+          name: tags,
+          widget: list,
+          required: false,
+          i18n: true,
+          field: { label: Tag, name: tag, widget: string },
+        }
+      - { label: Image, name: image, widget: image, required: false, i18n: duplicate }
+      - {
+          label: Description de l'image,
+          name: imageAlt,
+          widget: string,
+          required: false,
+          i18n: true,
+        }
+      - {
+          label: Brouillon,
+          name: brouillon,
+          widget: boolean,
+          default: false,
+          i18n: duplicate,
+          hint: 'Un brouillon est conservé mais jamais publié',
+        }
+      - { label: Contenu, name: body, widget: markdown, i18n: true }

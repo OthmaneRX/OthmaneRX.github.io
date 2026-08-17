@@ -1,0 +1,148 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../PageHeader.astro';
+import Icon from '../Icon.astro';
+import Tag from '../Tag.astro';
+import { path, type Lang } from '../../i18n/routes';
+import { formatDate, getLocalized, isoDate, readingTime, slugOf, useT } from '../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+
+const articles = (await getLocalized('posts', lang))
+  .filter((article) => !article.data.brouillon)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const tags = [...new Set(articles.flatMap((article) => article.data.tags))].sort((a, b) =>
+  a.localeCompare(b, lang),
+);
+---
+
+<BaseLayout lang={lang} routeKey="blog" title={t('blog.title')} description={t('blog.subtitle')}>
+  <PageHeader title={t('blog.title')} subtitle={t('blog.subtitle')}>
+    <div class="mt-6">
+      <a
+        href="/rss.xml"
+        class="link-underline inline-flex items-center gap-1.5 text-sm font-medium text-accent"
+      >
+        <Icon name="rss" size={14} />
+        {t('blog.rss')}
+      </a>
+    </div>
+  </PageHeader>
+
+  <div class="container-page py-12 sm:py-16">
+    {
+      tags.length > 1 && (
+        <div class="mb-8 flex flex-wrap gap-2" role="group" aria-label={t('blog.filter.all')} data-filtres>
+          <button
+            type="button"
+            data-filtre="tout"
+            aria-pressed="true"
+            class="cursor-pointer rounded-lg border border-accent bg-accent-soft px-3 py-1.5 text-sm font-medium text-accent transition-colors aria-[pressed=false]:border-line aria-[pressed=false]:bg-surface aria-[pressed=false]:text-muted aria-[pressed=false]:hover:border-accent aria-[pressed=false]:hover:text-accent"
+          >
+            {t('blog.filter.all')}
+          </button>
+          {tags.map((tag) => (
+            <button
+              type="button"
+              data-filtre={tag}
+              aria-pressed="false"
+              class="cursor-pointer rounded-lg border border-accent bg-accent-soft px-3 py-1.5 text-sm font-medium text-accent transition-colors aria-[pressed=false]:border-line aria-[pressed=false]:bg-surface aria-[pressed=false]:text-muted aria-[pressed=false]:hover:border-accent aria-[pressed=false]:hover:text-accent"
+            >
+              {tag}
+            </button>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      articles.length === 0 ? (
+        <p class="rounded-xl border border-dashed border-line px-6 py-12 text-center text-muted">
+          {t('blog.empty')}
+        </p>
+      ) : (
+        <ul class="space-y-4">
+          {articles.map((article) => (
+            <li data-tags={article.data.tags.join('|')}>
+              <article class="group relative rounded-xl border border-line bg-surface p-6 transition-colors hover:border-accent/50">
+                <div class="label-mono mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <time datetime={isoDate(article.data.date)}>
+                    {formatDate(article.data.date, lang)}
+                  </time>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    {readingTime(article.body)} {t('blog.readingTime')}
+                  </span>
+                </div>
+
+                <h2 class="text-xl font-semibold tracking-tight">
+                  <a
+                    href={path(lang, 'blog', slugOf(article))}
+                    class="after:absolute after:inset-0 group-hover:text-accent"
+                  >
+                    {article.data.titre}
+                  </a>
+                </h2>
+
+                <p class="mt-2 text-muted">{article.data.resume}</p>
+
+                {article.data.tags.length > 0 && (
+                  <ul class="mt-4 flex flex-wrap gap-1.5">
+                    {article.data.tags.map((tag) => (
+                      <li>
+                        <Tag>{tag}</Tag>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </article>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    <p
+      hidden
+      data-vide
+      class="rounded-xl border border-dashed border-line px-6 py-12 text-center text-muted"
+    >
+      {t('blog.empty')}
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  // Même principe que les filtres projets : tout est déjà rendu côté serveur,
+  // le JavaScript ne fait que masquer. Sans JS, la liste complète reste lisible.
+  const barre = document.querySelector<HTMLElement>('[data-filtres]');
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-tags]'));
+  const messageVide = document.querySelector<HTMLElement>('[data-vide]');
+
+  barre?.addEventListener('click', (event) => {
+    const bouton = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-filtre]');
+    if (!bouton) return;
+
+    const choix = bouton.dataset.filtre ?? 'tout';
+
+    barre.querySelectorAll<HTMLButtonElement>('[data-filtre]').forEach((autre) => {
+      autre.setAttribute('aria-pressed', String(autre === bouton));
+    });
+
+    let visibles = 0;
+    for (const item of items) {
+      const tags = (item.dataset.tags ?? '').split('|').filter(Boolean);
+      const correspond = choix === 'tout' || tags.includes(choix);
+      item.hidden = !correspond;
+      if (correspond) visibles += 1;
+    }
+
+    if (messageVide) messageVide.hidden = visibles > 0;
+  });
+</script>

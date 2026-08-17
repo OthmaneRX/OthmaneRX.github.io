@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../PageHeader.astro';
+import ProjectCard from '../ProjectCard.astro';
+import type { Lang } from '../../i18n/routes';
+import { getLocalized, useT } from '../../i18n/utils';
+import { labelCategorie, type CategorieProjet } from '../../i18n/taxonomies';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+
+const projets = (await getLocalized('projects', lang))
+  .filter((projet) => !projet.data.brouillon)
+  .sort((a, b) => a.data.ordre - b.data.ordre);
+
+// On ne propose que les catégories réellement présentes : pas de filtre
+// qui ne donne aucun résultat.
+const categories = [...new Set(projets.map((projet) => projet.data.categorie))] as CategorieProjet[];
+---
+
+<BaseLayout
+  lang={lang}
+  routeKey="projects"
+  title={t('projects.title')}
+  description={t('projects.subtitle')}
+>
+  <PageHeader title={t('projects.title')} subtitle={t('projects.subtitle')} />
+
+  <div class="container-page py-12 sm:py-16">
+    {
+      categories.length > 1 && (
+        <div
+          class="mb-8 flex flex-wrap gap-2"
+          role="group"
+          aria-label={t('projects.filter.label')}
+          data-filtres
+        >
+          <button
+            type="button"
+            data-filtre="tout"
+            aria-pressed="true"
+            class="cursor-pointer rounded-lg border border-accent bg-accent-soft px-3 py-1.5 text-sm font-medium text-accent transition-colors aria-[pressed=false]:border-line aria-[pressed=false]:bg-surface aria-[pressed=false]:text-muted aria-[pressed=false]:hover:border-accent aria-[pressed=false]:hover:text-accent"
+          >
+            {t('projects.filter.all')}
+          </button>
+          {categories.map((categorie) => (
+            <button
+              type="button"
+              data-filtre={categorie}
+              aria-pressed="false"
+              class="cursor-pointer rounded-lg border border-accent bg-accent-soft px-3 py-1.5 text-sm font-medium text-accent transition-colors aria-[pressed=false]:border-line aria-[pressed=false]:bg-surface aria-[pressed=false]:text-muted aria-[pressed=false]:hover:border-accent aria-[pressed=false]:hover:text-accent"
+            >
+              {labelCategorie(categorie, lang)}
+            </button>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      projets.length === 0 ? (
+        <p class="rounded-xl border border-dashed border-line px-6 py-12 text-center text-muted">
+          {t('projects.empty')}
+        </p>
+      ) : (
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-grille>
+          {projets.map((projet) => (
+            <div data-categorie={projet.data.categorie}>
+              <ProjectCard projet={projet} lang={lang} />
+            </div>
+          ))}
+        </div>
+      )
+    }
+
+    <p hidden data-vide class="rounded-xl border border-dashed border-line px-6 py-12 text-center text-muted">
+      {t('projects.empty')}
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  // Filtrage côté client : tous les projets sont déjà dans le HTML, on ne fait
+  // que masquer. Sans JavaScript, la liste complète reste visible et utilisable.
+  const barre = document.querySelector<HTMLElement>('[data-filtres]');
+  const cartes = Array.from(document.querySelectorAll<HTMLElement>('[data-categorie]'));
+  const messageVide = document.querySelector<HTMLElement>('[data-vide]');
+
+  barre?.addEventListener('click', (event) => {
+    const bouton = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-filtre]');
+    if (!bouton) return;
+
+    const choix = bouton.dataset.filtre ?? 'tout';
+
+    barre.querySelectorAll<HTMLButtonElement>('[data-filtre]').forEach((autre) => {
+      autre.setAttribute('aria-pressed', String(autre === bouton));
+    });
+
+    let visibles = 0;
+    for (const carte of cartes) {
+      const correspond = choix === 'tout' || carte.dataset.categorie === choix;
+      carte.hidden = !correspond;
+      if (correspond) visibles += 1;
+    }
+
+    if (messageVide) messageVide.hidden = visibles > 0;
+  });
+</script>
