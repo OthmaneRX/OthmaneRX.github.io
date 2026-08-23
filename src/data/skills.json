@@ -2,35 +2,87 @@
   "groupes": [
     {
       "cle": "reseaux",
-      "nom": { "fr": "Réseaux", "en": "Networking" },
+      "nom": {
+        "fr": "Réseaux",
+        "en": "Networking"
+      },
       "niveau": 4,
       "items": {
-        "fr": ["TCP/IP", "DNS", "HTTP", "VLAN", "Routage", "NAT", "DHCP"],
-        "en": ["TCP/IP", "DNS", "HTTP", "VLAN", "Routing", "NAT", "DHCP"]
+        "fr": [
+          "TCP/IP",
+          "DNS",
+          "HTTP",
+          "VLAN",
+          "Routage",
+          "NAT",
+          "DHCP"
+        ],
+        "en": [
+          "TCP/IP",
+          "DNS",
+          "HTTP",
+          "VLAN",
+          "Routing",
+          "NAT",
+          "DHCP"
+        ]
       }
     },
     {
       "cle": "devops",
-      "nom": { "fr": "DevOps & Cloud", "en": "DevOps & Cloud" },
+      "nom": {
+        "fr": "DevOps & Cloud",
+        "en": "DevOps & Cloud"
+      },
       "niveau": 3,
       "items": {
-        "fr": ["Kubernetes", "Docker", "GitLab CI/CD", "Ansible", "Autosys", "Monitoring"],
-        "en": ["Kubernetes", "Docker", "GitLab CI/CD", "Ansible", "Autosys", "Monitoring"]
+        "fr": [
+          "Kubernetes",
+          "Docker",
+          "GitLab CI/CD",
+          "Ansible",
+          "Autosys",
+          "Monitoring"
+        ],
+        "en": [
+          "Kubernetes",
+          "Docker",
+          "GitLab CI/CD",
+          "Ansible",
+          "Autosys",
+          "Monitoring"
+        ]
       }
     },
     {
       "cle": "systemes",
-      "nom": { "fr": "Systèmes", "en": "Systems" },
+      "nom": {
+        "fr": "Systèmes",
+        "en": "Systems"
+      },
       "niveau": 4,
       "items": {
-        "fr": ["Linux", "Ligne de commande Unix", "Windows", "Scripting"],
-        "en": ["Linux", "Unix command line", "Windows", "Scripting"]
+        "fr": [
+          "Linux",
+          "Ligne de commande Unix",
+          "Windows",
+          "Scripting"
+        ],
+        "en": [
+          "Linux",
+          "Unix command line",
+          "Windows",
+          "Scripting"
+        ]
       }
     },
     {
       "cle": "securite",
-      "nom": { "fr": "Sécurité", "en": "Security" },
-      "niveau": 2,
+      "nom": {
+        "fr": "Sécurité",
+        "en": "Security"
+      },
+      "niveau": 3,
       "items": {
         "fr": [
           "Sécurité web",
@@ -50,16 +102,32 @@
     },
     {
       "cle": "crypto",
-      "nom": { "fr": "Cryptographie", "en": "Cryptography" },
-      "niveau": 2,
+      "nom": {
+        "fr": "Cryptographie",
+        "en": "Cryptography"
+      },
+      "niveau": 3,
       "items": {
-        "fr": ["Hachage", "Chiffrement symétrique & asymétrique", "Certificats", "PKI"],
-        "en": ["Hashing", "Symmetric & asymmetric encryption", "Certificates", "PKI"]
+        "fr": [
+          "Hachage",
+          "Chiffrement symétrique & asymétrique",
+          "Certificats",
+          "PKI"
+        ],
+        "en": [
+          "Hashing",
+          "Symmetric & asymmetric encryption",
+          "Certificates",
+          "PKI"
+        ]
       }
     },
     {
       "cle": "softskills",
-      "nom": { "fr": "Savoir-être", "en": "Soft skills" },
+      "nom": {
+        "fr": "Savoir-être",
+        "en": "Soft skills"
+      },
       "niveau": 4,
       "items": {
         "fr": [
@@ -68,26 +136,55 @@
           "Autonomie & prise d'initiative",
           "Adaptabilité"
         ],
-        "en": ["Analytical mindset", "Teamwork", "Autonomy & initiative", "Adaptability"]
+        "en": [
+          "Analytical mindset",
+          "Teamwork",
+          "Autonomy & initiative",
+          "Adaptability"
+        ]
       }
     }
   ],
-
   "langues": [
     {
-      "nom": { "fr": "Français", "en": "French" },
+      "nom": {
+        "fr": "Français",
+        "en": "French"
+      },
       "niveau": 5,
-      "detail": { "fr": "Langue maternelle — C2", "en": "Native — C2" }
+      "detail": {
+        "fr": "Langue maternelle — C2",
+        "en": "Native — C2"
+      }
     },
     {
-      "nom": { "fr": "Anglais", "en": "English" },
+      "nom": {
+        "fr": "Anglais",
+        "en": "English"
+      },
       "niveau": 4,
-      "detail": { "fr": "Avancé — C1", "en": "Advanced — C1" }
+      "detail": {
+        "fr": "Avancé — C1",
+        "en": "Advanced — C1"
+      }
     }
   ],
-
   "interets": {
-    "fr": ["Cybersécurité offensive", "CTF", "Tennis", "Volleyball", "Football", "Animes"],
-    "en": ["Offensive security", "CTF", "Tennis", "Volleyball", "Football", "Anime"]
+    "fr": [
+      "Cybersécurité offensive",
+      "CTF",
+      "Tennis",
+      "Volleyball",
+      "Football",
+      "Animes"
+    ],
+    "en": [
+      "Offensive security",
+      "CTF",
+      "Tennis",
+      "Volleyball",
+      "Football",
+      "Anime"
+    ]
   }
 }

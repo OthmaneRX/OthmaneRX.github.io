@@ -1,8 +1,9 @@
 ---
 nom: Spécialisation Cybersécurité (VAP Cyber)
 organisme: Télécom SudParis — Institut Polytechnique de Paris
-date: '2027-08'
+date: 2027-08
 statut: en-cours
+url: ''
 ordre: 10
 ---
 

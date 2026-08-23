@@ -1,9 +1,10 @@
 ---
 diplome: Diplôme d'ingénieur — Informatique & Réseaux
 etablissement: Télécom SudParis — Institut Polytechnique de Paris
-debut: '2024-09'
-fin: '2027-08'
-enCours: true
+lieu: ''
+debut: 2024-09
+fin: 2027-08
+mention: ''
 enseignements:
   - Cybersécurité
   - Réseaux informatiques
@@ -11,6 +12,7 @@ enseignements:
   - Développement web
   - IoT et Big Data
   - Systèmes d'exploitation
+enCours: true
 ---
 
 Formation d'ingénieur en informatique et réseaux, suivie en alternance. Dernière année orientée
