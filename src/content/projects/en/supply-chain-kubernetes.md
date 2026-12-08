@@ -10,7 +10,7 @@ technos:
   - CycloneDX
   - Supply chain
 misEnAvant: true
-ordre: 20
+ordre: 5
 ---
 
 A deployment chain is an attack surface in its own right: compromising one upstream link reaches every

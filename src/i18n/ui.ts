@@ -31,9 +31,9 @@ export const UI = {
     'home.skills.title': 'Compétences',
     'home.skills.all': 'Voir le parcours complet',
     'home.timeline.title': 'En bref',
-    'home.contact.title': 'Travaillons ensemble',
+    'home.contact.title': 'Échangeons',
     'home.contact.body':
-      'Je cherche une alternance en cybersécurité pour ma dernière année d’école d’ingénieur. Une question, une opportunité, ou juste envie d’échanger ? Écris-moi.',
+      'Cryptographie post-quantique, PKI, crypto-agilité : si vous travaillez sur ces sujets, écrivez-moi, j’échange volontiers.',
     'home.contact.cta': 'Me contacter',
 
     // Projets
@@ -129,9 +129,9 @@ export const UI = {
     'home.skills.title': 'Skills',
     'home.skills.all': 'See full background',
     'home.timeline.title': 'At a glance',
-    'home.contact.title': 'Let’s work together',
+    'home.contact.title': 'Let’s talk',
     'home.contact.body':
-      'I’m looking for a cybersecurity apprenticeship for my final year of engineering school. A question, an opportunity, or just want to chat? Drop me a line.',
+      'Post-quantum cryptography, PKI, crypto-agility: if you work on these topics, drop me a line. I’m always happy to compare notes.',
     'home.contact.cta': 'Get in touch',
 
     // Projects

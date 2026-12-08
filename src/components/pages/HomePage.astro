@@ -105,9 +105,13 @@ const reseaux = [
           <Button href={path(lang, 'projects')} icon="arrow-right" iconAfter>
             {t('home.cta.projects')}
           </Button>
-          <Button href={pick(profile.cv, lang)} variant="secondaire" icon="download" download>
-            {t('home.cta.cv')}
-          </Button>
+          {
+            pick(profile.cv, lang) && (
+              <Button href={pick(profile.cv, lang)} variant="secondaire" icon="download" download>
+                {t('home.cta.cv')}
+              </Button>
+            )
+          }
         </div>
 
         <ul class="mt-8 flex items-center gap-2">
@@ -212,7 +216,7 @@ const reseaux = [
   {
     apercu.length > 0 && (
       <section class="container-page py-16 sm:py-20">
-        <SectionHeading eyebrow="03 — Parcours">{t('home.timeline.title')}</SectionHeading>
+        <SectionHeading eyebrow={lang === 'en' ? '03 — Background' : '03 — Parcours'}>{t('home.timeline.title')}</SectionHeading>
 
         <ol class="space-y-0">
           {apercu.map((item) => (
@@ -240,9 +244,11 @@ const reseaux = [
             <Button href={path(lang, 'contact')} icon="mail">
               {t('home.contact.cta')}
             </Button>
-            <Button href={pick(profile.cv, lang)} variant="secondaire" icon="download" download>
-              {t('home.cta.cv')}
-            </Button>
+            {pick(profile.cv, lang) && (
+              <Button href={pick(profile.cv, lang)} variant="secondaire" icon="download" download>
+                {t('home.cta.cv')}
+              </Button>
+            )}
           </div>
         </div>
       </section>

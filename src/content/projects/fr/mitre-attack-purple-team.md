@@ -9,7 +9,7 @@ technos:
   - Purple Team
   - VECTR
   - Analyse de logs
-misEnAvant: true
+misEnAvant: false
 ordre: 30
 ---
 

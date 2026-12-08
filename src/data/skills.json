@@ -1,78 +1,26 @@
 {
   "groupes": [
     {
-      "cle": "reseaux",
+      "cle": "crypto",
       "nom": {
-        "fr": "Réseaux",
-        "en": "Networking"
-      },
-      "niveau": 4,
-      "items": {
-        "fr": [
-          "TCP/IP",
-          "DNS",
-          "HTTP",
-          "VLAN",
-          "Routage",
-          "NAT",
-          "DHCP"
-        ],
-        "en": [
-          "TCP/IP",
-          "DNS",
-          "HTTP",
-          "VLAN",
-          "Routing",
-          "NAT",
-          "DHCP"
-        ]
-      }
-    },
-    {
-      "cle": "devops",
-      "nom": {
-        "fr": "DevOps & Cloud",
-        "en": "DevOps & Cloud"
+        "fr": "Cryptographie & PKI",
+        "en": "Cryptography & PKI"
       },
       "niveau": 3,
       "items": {
         "fr": [
-          "Kubernetes",
-          "Docker",
-          "GitLab CI/CD",
-          "Ansible",
-          "Autosys",
-          "Monitoring"
+          "Cryptographie post-quantique (ML-KEM, ML-DSA, SLH-DSA)",
+          "PKI et certificats X.509",
+          "TLS et OpenSSL",
+          "Crypto-agilité",
+          "Inventaire cryptographique (CBOM)"
         ],
         "en": [
-          "Kubernetes",
-          "Docker",
-          "GitLab CI/CD",
-          "Ansible",
-          "Autosys",
-          "Monitoring"
-        ]
-      }
-    },
-    {
-      "cle": "systemes",
-      "nom": {
-        "fr": "Systèmes",
-        "en": "Systems"
-      },
-      "niveau": 4,
-      "items": {
-        "fr": [
-          "Linux",
-          "Ligne de commande Unix",
-          "Windows",
-          "Scripting"
-        ],
-        "en": [
-          "Linux",
-          "Unix command line",
-          "Windows",
-          "Scripting"
+          "Post-quantum cryptography (ML-KEM, ML-DSA, SLH-DSA)",
+          "PKI and X.509 certificates",
+          "TLS and OpenSSL",
+          "Crypto-agility",
+          "Cryptographic inventory (CBOM)"
         ]
       }
     },
@@ -101,24 +49,80 @@
       }
     },
     {
-      "cle": "crypto",
+      "cle": "devops",
       "nom": {
-        "fr": "Cryptographie",
-        "en": "Cryptography"
+        "fr": "DevSecOps & Cloud",
+        "en": "DevSecOps & Cloud"
       },
       "niveau": 3,
       "items": {
         "fr": [
-          "Hachage",
-          "Chiffrement symétrique & asymétrique",
-          "Certificats",
-          "PKI"
+          "GitLab CI/CD",
+          "SAST / SCA",
+          "Kubernetes",
+          "Docker",
+          "Ansible",
+          "Autosys",
+          "Monitoring"
         ],
         "en": [
-          "Hashing",
-          "Symmetric & asymmetric encryption",
-          "Certificates",
-          "PKI"
+          "GitLab CI/CD",
+          "SAST / SCA",
+          "Kubernetes",
+          "Docker",
+          "Ansible",
+          "Autosys",
+          "Monitoring"
+        ]
+      }
+    },
+    {
+      "cle": "reseaux",
+      "nom": {
+        "fr": "Réseaux",
+        "en": "Networking"
+      },
+      "niveau": 4,
+      "items": {
+        "fr": [
+          "TCP/IP",
+          "DNS",
+          "HTTP",
+          "VLAN",
+          "Routage",
+          "NAT",
+          "DHCP"
+        ],
+        "en": [
+          "TCP/IP",
+          "DNS",
+          "HTTP",
+          "VLAN",
+          "Routing",
+          "NAT",
+          "DHCP"
+        ]
+      }
+    },
+    {
+      "cle": "systemes",
+      "nom": {
+        "fr": "Systèmes",
+        "en": "Systems"
+      },
+      "niveau": 4,
+      "items": {
+        "fr": [
+          "Linux",
+          "Ligne de commande Unix",
+          "Windows",
+          "Scripting"
+        ],
+        "en": [
+          "Linux",
+          "Unix command line",
+          "Windows",
+          "Scripting"
         ]
       }
     },

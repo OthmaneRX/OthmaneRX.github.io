@@ -6,7 +6,7 @@ tags:
   - Cybersecurity
   - DevOps
   - Kubernetes
-brouillon: false
+brouillon: true
 ---
 
 I came into operations through the DevOps door, not the security one. A year later, I think that's the

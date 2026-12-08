@@ -7,6 +7,7 @@ fin: 2027-08
 mention: ''
 enseignements:
   - Cybersecurity
+  - Cryptography and PKI
   - Computer networks
   - Object-oriented programming
   - Web development

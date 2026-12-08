@@ -6,7 +6,7 @@ tags:
   - Cybersécurité
   - DevOps
   - Kubernetes
-brouillon: false
+brouillon: true
 ---
 
 Je suis arrivé dans l'exploitation par la porte du DevOps, pas par celle de la sécurité. Un an plus tard,

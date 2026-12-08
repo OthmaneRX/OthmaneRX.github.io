@@ -41,7 +41,7 @@ const projects = defineCollection({
     resume: z.string(),
     /** Texte libre affiché tel quel : « 2025 », « 2024 – 2025 », « En cours »… */
     periode: z.string(),
-    categorie: z.enum(['cybersecurite', 'devops', 'reseau', 'web']),
+    categorie: z.enum(['cryptographie', 'cybersecurite', 'devops', 'reseau', 'web']),
     technos: z.array(z.string()).default([]),
     /** Chemin public déposé par l'admin, ex. /uploads/mon-projet.png */
     image: z.string().optional(),

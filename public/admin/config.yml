@@ -152,12 +152,13 @@ collections:
           - label: CV (PDF)
             name: cv
             widget: object
-            hint: 'Dépose un nouveau PDF pour remplacer le CV téléchargeable'
+            hint: 'Dépose un PDF pour proposer un CV téléchargeable. Laisse vide pour masquer les boutons « Télécharger le CV ».'
             fields:
               - {
                   label: Version française,
                   name: fr,
                   widget: file,
+                  required: false,
                   media_folder: /public/cv,
                   public_folder: /cv,
                 }
@@ -165,6 +166,7 @@ collections:
                   label: Version anglaise,
                   name: en,
                   widget: file,
+                  required: false,
                   media_folder: /public/cv,
                   public_folder: /cv,
                 }
@@ -354,6 +356,7 @@ collections:
         i18n: duplicate
         default: cybersecurite
         options:
+          - { label: Cryptographie & PKI, value: cryptographie }
           - { label: Cybersécurité, value: cybersecurite }
           - { label: DevOps, value: devops }
           - { label: Réseau, value: reseau }

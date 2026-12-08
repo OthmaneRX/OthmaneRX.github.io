@@ -9,6 +9,7 @@ import type { Lang } from './routes';
 import type { Bilingue } from './utils';
 
 export const CATEGORIES_PROJET = {
+  cryptographie: { fr: 'Cryptographie & PKI', en: 'Cryptography & PKI' },
   cybersecurite: { fr: 'Cybersécurité', en: 'Cybersecurity' },
   devops: { fr: 'DevOps', en: 'DevOps' },
   reseau: { fr: 'Réseau', en: 'Networking' },

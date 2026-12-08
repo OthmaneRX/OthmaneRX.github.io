@@ -7,26 +7,26 @@
     "en": "Portrait of Othmane TAIRECH"
   },
   "titre": {
-    "fr": "Étudiant ingénieur Informatique & Réseaux",
-    "en": "Computer Science & Networks engineering student"
+    "fr": "Alternant ingénieur cybersécurité · PKI & cryptographie post-quantique",
+    "en": "Cybersecurity engineering apprentice · PKI & post-quantum cryptography"
   },
   "specialite": {
-    "fr": "Cybersécurité · DevOps & Infrastructure",
-    "en": "Cybersecurity · DevOps & Infrastructure"
+    "fr": "Cryptographie post-quantique · PKI · Crypto-agilité",
+    "en": "Post-quantum cryptography · PKI · Crypto-agility"
   },
   "accroche": {
-    "fr": "Je construis et j'exploite des infrastructures à grande échelle chez BNP Paribas — Kubernetes, CI/CD, monitoring. Je me spécialise aujourd'hui en cybersécurité à Télécom SudParis : comprendre les systèmes de l'intérieur pour savoir les défendre.",
-    "en": "I build and operate large-scale infrastructure at BNP Paribas — Kubernetes, CI/CD, monitoring. I'm now specialising in cybersecurity at Télécom SudParis: understanding systems from the inside to know how to defend them."
+    "fr": "En alternance chez BNP Paribas, je prépare la migration vers la cryptographie post-quantique au sein d'une équipe PKI, après deux ans en DevOps. Mon fil rouge : avant de changer d'algorithme, savoir où se trouve la cryptographie, et pouvoir la remplacer sans tout casser.",
+    "en": "As an apprentice at BNP Paribas, I help prepare the migration to post-quantum cryptography within a PKI team, after two years in DevOps. My guiding idea: before switching algorithms, find out where the cryptography lives, and make sure you can replace it without breaking everything."
   },
   "bio": {
-    "fr": "Étudiant ingénieur en informatique et réseaux à Télécom SudParis (Institut Polytechnique de Paris), actuellement en alternance comme ingénieur ITOps / DevOps chez BNP Paribas. J'y travaille au quotidien sur Docker, Kubernetes, les pipelines CI/CD GitLab, l'automatisation Ansible et le monitoring d'infrastructures à grande échelle.\n\nCette expérience de l'exploitation me donne un angle concret sur la sécurité : je sais où sont les surfaces d'exposition, ce que produisent les sources de logs, et comment une chaîne de déploiement peut être détournée. C'est cet angle que je veux approfondir en rejoignant une équipe cybersécurité pour ma dernière année d'école d'ingénieur.",
-    "en": "Computer science and networks engineering student at Télécom SudParis (Institut Polytechnique de Paris), currently working as an ITOps / DevOps engineer apprentice at BNP Paribas. My daily work covers Docker, Kubernetes, GitLab CI/CD pipelines, Ansible automation and monitoring of large-scale infrastructure.\n\nThat operations background gives me a concrete angle on security: I know where the exposure surfaces are, what the log sources actually produce, and how a deployment chain can be subverted. That's the angle I want to take further by joining a cybersecurity team for my final year of engineering school."
+    "fr": "Élève-ingénieur en cybersécurité à Télécom SudParis (Institut Polytechnique de Paris), je suis en alternance chez BNP Paribas. Depuis novembre 2026, je contribue à la préparation de la migration vers la cryptographie post-quantique au sein d'une équipe PKI : certificats X.509, crypto-agilité, algorithmes standardisés par le NIST (ML-KEM, ML-DSA, SLH-DSA).\n\nAvant ça, j'ai passé deux ans en DevOps, où j'ai intégré des scans de sécurité (SAST et SCA) dans les pipelines GitLab CI de 35 projets. J'en garde une conviction : une migration crypto se gagne par l'inventaire et l'automatisation autant que par le choix des algorithmes. C'est ce que j'explore dans mes labs personnels, menés sur mon PC et publiés sur GitHub.",
+    "en": "Cybersecurity engineering student at Télécom SudParis (Institut Polytechnique de Paris), apprenticing at BNP Paribas. Since November 2026, I've been helping prepare the migration to post-quantum cryptography within a PKI team: X.509 certificates, crypto-agility, and the algorithms standardised by NIST (ML-KEM, ML-DSA, SLH-DSA).\n\nBefore that, I spent two years in DevOps, where I integrated security scans (SAST and SCA) into the GitLab CI pipelines of 35 projects. It left me with one conviction: a crypto migration is won through inventory and automation as much as through the choice of algorithms. That's what I explore in my personal labs, run on my own machine and published on GitHub."
   },
   "statut": {
-    "actif": true,
+    "actif": false,
     "texte": {
-      "fr": "Recherche une alternance en cybersécurité — rentrée 2026",
-      "en": "Looking for a cybersecurity apprenticeship — starting 2026"
+      "fr": "Alternant PKI & cryptographie post-quantique chez BNP Paribas",
+      "en": "PKI & post-quantum cryptography apprentice at BNP Paribas"
     }
   },
   "localisation": {
@@ -39,7 +39,7 @@
     "github": "https://github.com/OthmaneRX"
   },
   "cv": {
-    "fr": "/cv/CV-Othmane-TAIRECH.pdf",
-    "en": "/cv/resume_othmane.pdf"
+    "fr": "",
+    "en": ""
   }
 }

@@ -1,22 +1,23 @@
 ---
-poste: Ingénieur ITOps / DevOps
+poste: Ingénieur DevOps
 organisation: BNP Paribas
 lieu: Île-de-France
 debut: '2024-09'
-fin: null
+fin: '2026-10'
 type: alternance
 ordre: 10
 technos:
-  - Kubernetes
-  - Docker
   - GitLab CI/CD
+  - SAST (Fortify)
+  - SCA (Sonatype Nexus IQ)
+  - Docker
+  - Kubernetes
   - Ansible
   - Autosys
-  - Monitoring
-  - Linux
 ---
 
-- Contribution aux activités **DevOps** dans un environnement d'entreprise à grande échelle.
-- Travail sur des **pipelines CI/CD** GitLab et sur des outils d'automatisation.
-- Participation à des environnements basés sur **Kubernetes** et à des solutions de **monitoring**.
-- Collaboration avec des équipes transverses, dans le respect des standards professionnels du groupe.
+Alternance sur les plateformes d'archivage du groupe.
+
+- **DevSecOps** : intégration de scans de sécurité dans les pipelines GitLab CI de **35 projets**, avec l'analyse statique du code (SAST, Fortify) et l'analyse des dépendances open source (SCA, Sonatype Nexus IQ), pour détecter les vulnérabilités et les non-conformités de licences dès le build.
+- Conception et maintenance de **pipelines CI/CD** et d'outils d'automatisation (Ansible, Autosys).
+- Exploitation d'environnements conteneurisés (**Docker**, **Kubernetes**) et de la supervision.

@@ -3,19 +3,19 @@
   "repo": "https://github.com/OthmaneRX/OthmaneRX.github.io",
 
   "titre": {
-    "fr": "Othmane TAIRECH — Cybersécurité & DevOps",
-    "en": "Othmane TAIRECH — Cybersecurity & DevOps"
+    "fr": "Othmane TAIRECH · Cryptographie post-quantique & PKI",
+    "en": "Othmane TAIRECH · Post-quantum cryptography & PKI"
   },
   "description": {
-    "fr": "Portfolio d'Othmane TAIRECH, étudiant ingénieur Informatique & Réseaux à Télécom SudParis, spécialisation cybersécurité, alternant ITOps / DevOps chez BNP Paribas.",
-    "en": "Portfolio of Othmane TAIRECH, computer science & networks engineering student at Télécom SudParis specialising in cybersecurity, ITOps / DevOps apprentice at BNP Paribas."
+    "fr": "Portfolio d'Othmane TAIRECH, élève-ingénieur en cybersécurité à Télécom SudParis (Institut Polytechnique de Paris), alternant chez BNP Paribas sur la préparation de la migration vers la cryptographie post-quantique au sein d'une équipe PKI.",
+    "en": "Portfolio of Othmane TAIRECH, cybersecurity engineering student at Télécom SudParis (Institut Polytechnique de Paris), apprentice at BNP Paribas helping prepare the migration to post-quantum cryptography within a PKI team."
   },
 
   "sections": {
     "projets": true,
     "parcours": true,
     "certifications": true,
-    "blog": true,
+    "blog": false,
     "contact": true
   },
 
